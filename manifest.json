@@ -1,0 +1,29 @@
+{
+    "manifest_version": 3,
+    "name": "Snippet Extension",
+    "version": "0.0.1",
+    "description": "Custom snippet inserter",
+    "action": {
+        "default_popup": "src/popup.html"
+    },
+    "background": {
+        "service_worker": "background/index.js",
+        "type": "module"
+    },
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "content/index.js"
+            ]
+        }
+    ]
+}
