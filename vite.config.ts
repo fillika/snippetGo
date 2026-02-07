@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
 import { resolve } from "path";
 import { viteStaticCopy } from "vite-plugin-static-copy";
+import vue from "@vitejs/plugin-vue";
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   build: {
@@ -10,7 +12,7 @@ export default defineConfig({
       input: {
         background: resolve(__dirname, "src/background/index.ts"),
         content: resolve(__dirname, "src/content/index.ts"),
-        popup: resolve(__dirname, "src/popup.html")
+        popup: resolve(__dirname, "src/popup/popup.html")
       },
       output: {
         entryFileNames: "[name]/index.js",
@@ -27,6 +29,8 @@ export default defineConfig({
           dest: "."
         }
       ]
-    })
+    }),
+    vue(),
+    tailwindcss(),
   ]
 });
