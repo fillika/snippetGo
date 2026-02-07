@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SnippetSection from '@/widgets/snippets/ui/SnippetSection.vue';
 import { ActiveSection } from '@shared/types';
 
 interface Props {
@@ -8,14 +9,9 @@ const props = defineProps<Props>();
 </script>
 
 <template>
-    <main class="flex-1 p-4 overflow-hidden">
+    <main class="flex-1 p-1 overflow-hidden">
         <div v-if="activeSection === 'snippets'" class="h-full">
-            <div class="text-lg font-semibold mb-4">
-                Snippets
-            </div>
-            <div class="bg-white rounded-xl shadow p-4 h-[calc(100%-2rem)]">
-                Placeholder for snippets UI
-            </div>
+            <SnippetSection />
         </div>
 
         <div v-if="activeSection === 'other'" class="h-full">

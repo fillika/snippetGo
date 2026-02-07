@@ -10,12 +10,19 @@
         "strict": true,
         "skipLibCheck": true,
         "types": [
-            "chrome", "node",
+            "chrome",
+            "node",
         ],
-        "baseUrl": "./src",
+        "baseUrl": ".",
         "paths": {
+            "@/*": [
+                "src/*"
+            ],
+            "@/widgets": [
+                "src/widgets/*",
+            ],
             "@shared/*": [
-                "shared/*"
+                "src/shared/*"
             ]
         }
     },
