@@ -1,0 +1,1 @@
+export type ActiveSection = "snippets" | "other" | "settings";
