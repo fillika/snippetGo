@@ -1,10 +1,10 @@
 import { MessageType } from "@/shared/types/messages";
 import { getDeepActiveElement, replaceTextInInput } from "./utils";
-import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
+import { SnippetsStorage } from "@/shared/types";
 
 let cmd = "";
 let isRecording = false;
-const store = useSnippetsStore();
+let storage: SnippetsStorage | null = null;
 
 document.addEventListener("keydown", (event) => {
     if (!isRecording) {
@@ -68,7 +68,7 @@ chrome.runtime.sendMessage({
     }
     if (response && response.success) {
         console.debug("Storage retrieved successfully:", response.payload);
-        store.setStorage(response.payload);
+        storage = response.payload;
     } else {
         console.error("Failed to get storage:", response.error);
     }
@@ -82,5 +82,5 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
 });
 
 function getSnippetContent(name: string): string | undefined {
-    return store.storage.data[name];
+    return storage?.data[name];
 }

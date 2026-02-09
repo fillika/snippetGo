@@ -20,7 +20,6 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 background: resolve(__dirname, "src/entries/background/index.ts"),
-                content: resolve(__dirname, "src/entries/content/index.ts"),
                 popup: resolve(__dirname, "src/entries/popup/index.html")
             },
             output: {
