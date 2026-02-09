@@ -5,7 +5,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-    (e: "update:select", value: void): void;
+    (e: "update:select"): void;
 }>();
 
 function onClick() {

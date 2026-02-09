@@ -1,8 +1,10 @@
+import { MessageType } from "@/shared/types/messages";
+import { getDeepActiveElement, replaceTextInInput } from "./utils";
+import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
+
 let cmd = "";
 let isRecording = false;
-const commands: Record<string, string> = {
-    "br": "\nMy first custom snippet",
-};
+const store = useSnippetsStore();
 
 document.addEventListener("keydown", (event) => {
     if (!isRecording) {
@@ -15,8 +17,6 @@ document.addEventListener("keydown", (event) => {
     if (!activeEl || !isRecording) {
         return;
     }
-
-    console.debug("KEY", event.key);
 
     if (event.key.length === 1 && event.key !== " ") {
         cmd += event.key;
@@ -36,8 +36,8 @@ document.addEventListener("keydown", (event) => {
 
     if (event.key === " " || event.key === "Enter") {
         event.preventDefault();
-        const snippet = commands[cmd.trim()];
-        if (snippet !== undefined) {
+        const snippetContent = getSnippetContent(cmd.trim());
+        if (snippetContent !== undefined) {
             const activeEl = getDeepActiveElement(document);
             if (!activeEl) {
                 return;
@@ -47,11 +47,11 @@ document.addEventListener("keydown", (event) => {
                 case "TEXTAREA":
                 case "INPUT":
                     if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) {
-                        replaceTextInInput(activeEl, snippet, cmd.length + 1);
+                        replaceTextInInput(activeEl, snippetContent, cmd.length + 1);
                     }
                     break;
                 default:
-                    activeEl.textContent += snippet;
+                    activeEl.textContent += snippetContent;
             }
         }
         cmd = "";
@@ -59,25 +59,28 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-function getDeepActiveElement(doc: Document | ShadowRoot = document): Element | null {
-    let active = doc.activeElement;
-    while (active && (active.shadowRoot)) {
-        active = active.shadowRoot.activeElement;
+chrome.runtime.sendMessage({
+    type: MessageType.GET_STORAGE,
+}, (response) => {
+    if (chrome.runtime.lastError) {
+        console.error("Failed to get storage:", chrome.runtime.lastError);
+        return;
     }
-    return active;
-}
+    if (response && response.success) {
+        console.debug("Storage retrieved successfully:", response.payload);
+        store.setStorage(response.payload);
+    } else {
+        console.error("Failed to get storage:", response.error);
+    }
+});
 
-function replaceTextInInput(el: HTMLInputElement | HTMLTextAreaElement, text: string, cmdLenght: number) {
-    const start = el.selectionStart ?? 0;
-    const end = el.selectionEnd ?? 0;
-    const value = el.value;
+chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any }) => {
+    switch (message.type) {
+        default:
+        // todo: handle other messages
+    }
+});
 
-    const cmdStart = start - cmdLenght;
-    if (cmdStart < 0) return;
-
-    const newValue = value.slice(0, cmdStart) + text + value.slice(end);
-    el.value = newValue;
-    
-    const newCursorPos = cmdStart + text.length;
-    el.setSelectionRange(newCursorPos, newCursorPos);
+function getSnippetContent(name: string): string | undefined {
+    return store.storage.data[name];
 }

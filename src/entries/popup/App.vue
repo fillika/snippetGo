@@ -1,14 +1,32 @@
 <script setup lang="ts">
 import { ActiveSection } from "@shared/types";
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import Sidebar from "../../widgets/sidebar/ui/Sidebar.vue";
 import MainSection from "../../widgets/main-section/ui/MainSection.vue";
+import { MessageType } from "@/shared/types/messages";
+import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
 
+const store = useSnippetsStore();
 const activeSection = ref<ActiveSection>("snippets");
 
 function updateActiveSection(section: ActiveSection) {
     activeSection.value = section;
 };
+
+onMounted(() => {
+    chrome.runtime.sendMessage({ type: MessageType.GET_STORAGE }, (response) => {
+        if (chrome.runtime.lastError) {
+            console.error("Failed to get storage:", chrome.runtime.lastError);
+            return;
+        }
+        if (response && response.success) {
+            console.debug("Storage retrieved successfully:", response.payload);
+            store.setStorage(response.payload);
+        } else {
+            console.error("Failed to get storage:", response.error);
+        }
+    });
+});
 </script>
 
 <template>

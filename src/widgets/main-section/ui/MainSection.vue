@@ -9,7 +9,7 @@ const props = defineProps<Props>();
 </script>
 
 <template>
-    <main class="flex-1 p-1 overflow-hidden">
+    <main class="flex-1 overflow-hidden">
         <div v-if="activeSection === 'snippets'" class="h-full">
             <SnippetSection />
         </div>

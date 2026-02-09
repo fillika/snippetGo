@@ -13,6 +13,8 @@ export default defineConfig({
         },
     },
     build: {
+        minify: false,
+        sourcemap: true,
         outDir: "/mnt/c/Users/Aleksandr/Projects/snippet-ext",
         emptyOutDir: true,
         rollupOptions: {
