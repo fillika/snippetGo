@@ -67,7 +67,6 @@ chrome.runtime.sendMessage({
         return;
     }
     if (response && response.success) {
-        console.debug("Storage retrieved successfully:", response.payload);
         storage = response.payload;
     } else {
         console.error("Failed to get storage:", response.error);
@@ -76,6 +75,9 @@ chrome.runtime.sendMessage({
 
 chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any }) => {
     switch (message.type) {
+        case MessageType.STORAGE_UPDATED:
+            storage = message.payload;
+            break;
         default:
         // todo: handle other messages
     }

@@ -1,5 +1,6 @@
 import { getStorageFromLocal, initializeStorage, saveSnippet } from "@/shared/lib/storage/snippets.storage";
 import { MessageType } from "@/shared/types/messages";
+import { broadcastStorageUpdated } from "./utils";
 
 chrome.runtime.onInstalled.addListener(() => {
     init();
@@ -23,6 +24,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
             saveSnippet(snippet)
                 .then(async (storage) => {
                     sendResponse({ success: true });
+                    await broadcastStorageUpdated(storage);
                 })
                 .catch((error) => {
                     sendResponse({

@@ -47,15 +47,12 @@ export async function saveSnippet(data: Snippet): Promise<SnippetsStorage> {
         storage = createDefaultStorage();
     }
 
-    storage = createDefaultStorage();
     storage.data[data.name] = data.content;
     if (!storage.order.includes(data.name)) {
         storage.order.push(data.name);
     }
     storage.meta.lastUpdAt = Date.now();
     await saveStorageToLocal(storage);
-
-    console.debug("[INFO]:Snippet saved to local storage. Attempting to sync...", storage);
 
     const isSuccess = await updateSyncStorage(storage);
     if (isSuccess) {
@@ -84,7 +81,6 @@ export async function updateSyncStorage(data: SnippetsStorage): Promise<boolean>
 
 export async function saveStorageToLocal(data: SnippetsStorage): Promise<void> {
     await chrome.storage.local.set({ [SNIPPETS_STORAGE_KEY]: data });
-    console.debug("[SUCCESS]:Saved snippets storage to local");
 }
 
 export async function getStorageFromLocal(): Promise<SnippetsStorage | undefined> {
