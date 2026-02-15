@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSnippetsStore } from '../model/snippetsStore';
+import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 
 const store = useSnippetsStore();
+const toastStore = useToastsStore();
 const isNameValid = computed(() => store.isNameValid());
 
 function onCancel() {
     store.clearActiveSnippet();
 }
 
-function onSave() {
-    store.saveSnippet();
+async function onSave() {
+    const result = await store.saveSnippet();
+    toastStore.add({
+        message: result.message,
+        type: result.success ? "success" : "error",
+    });
 }
 </script>
 

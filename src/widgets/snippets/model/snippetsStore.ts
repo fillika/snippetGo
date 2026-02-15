@@ -25,9 +25,12 @@ export const useSnippetsStore = defineStore("snippets", {
                 };
             }
         },
-        async saveSnippet() {
+        async saveSnippet(): Promise<{ success: boolean; message: string }> {
             if (!this.activeSnippet || !this.isNameUnique(this.activeSnippet.name)) {
-                return;
+                return {
+                    success: false,
+                    message: "Название сниппета должно быть уникальным и не пустым",
+                };
             }
 
             if (this.isCreatingNew) {
@@ -35,13 +38,22 @@ export const useSnippetsStore = defineStore("snippets", {
                     await saveSnippetToStorage(this.activeSnippet);
                     this.addSnippet(this.activeSnippet.name, this.activeSnippet.content);
                     this.isCreatingNew = false;
-                    return true;
+                    return {
+                        success: true,
+                        message: "Успешно сохранено",
+                    };
                 } catch (error) {
-                    console.error("Failed to save snippet:", error);
-                    return false;
+                    return {
+                        success: false,
+                        message: "Ошибка при сохранении сниппета:" + (error instanceof Error ? error.message : String(error)),
+                    }
                 }
             } else {
                 // todo: update existing snippet
+                return {
+                    success: false,
+                    message: "Редактирование существующих сниппетов пока не реализовано",
+                }
             }
         },
         clearActiveSnippet() {

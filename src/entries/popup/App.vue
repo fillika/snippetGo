@@ -7,6 +7,7 @@ import { MessageType } from "@/shared/types/messages";
 import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
 import ModalRoot from "@/shared/ui/modal/ModalRoot.vue";
 import ToastsRoot from "@/shared/ui/toasts/ToastsRoot.vue";
+import { useToastsStore } from "@/shared/ui/toasts/toasts.store";
 
 const store = useSnippetsStore();
 const activeSection = ref<ActiveSection>("snippets");
@@ -15,17 +16,24 @@ function updateActiveSection(section: ActiveSection) {
     activeSection.value = section;
 };
 
+const toastStore = useToastsStore();
+
 onMounted(() => {
     chrome.runtime.sendMessage({ type: MessageType.GET_STORAGE }, (response) => {
         if (chrome.runtime.lastError) {
-            console.error("Failed to get storage:", chrome.runtime.lastError);
+            toastStore.add({
+                message: "Failed to get storage:" + chrome.runtime.lastError.message,
+                type: "error",
+            });
             return;
         }
         if (response && response.success) {
-            console.debug("Storage retrieved successfully:", response.payload);
             store.setStorage(response.payload);
         } else {
-            console.error("Failed to get storage:", response.error);
+            toastStore.add({
+                message: "Failed to get storage:" + response.error,
+                type: "error",
+            });
         }
     });
 });
