@@ -100,7 +100,9 @@ export const useSnippetsStore = defineStore("snippets", {
             delete this.storage.data[name];
             const index = this.storage.order.indexOf(name);
             if (index !== -1) {
+                // todo send delete to storage to background
                 this.storage.order.splice(index, 1);
+                this.activeSnippet = null;
             }
         },
         setStorage(storage: SnippetsStorage) {

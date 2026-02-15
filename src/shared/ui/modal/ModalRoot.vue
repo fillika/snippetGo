@@ -41,7 +41,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div class="flex justify-end gap-2 mt-4">
-                        <button v-for="action in modal.actions" :key="action.id"
+                        <button v-for="(action, idx) in modal.actions" :key="idx"
                             class="px-3 py-1.5 rounded text-sm font-medium cursor-pointer" :class="{
                                 'bg-blue-600 text-white hover:bg-blue-700': action.variant === 'primary',
                                 'bg-red-600 text-white hover:bg-red-700': action.variant === 'danger',

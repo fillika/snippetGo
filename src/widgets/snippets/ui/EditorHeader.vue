@@ -1,13 +1,39 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSnippetsStore } from '../model/snippetsStore';
+import { useModalStore } from '@/shared/ui/modal/modal.store';
 
 const store = useSnippetsStore();
+const modalStore = useModalStore();
 const isNameValid = computed(() => store.isNameValid());
 
 function onInput(event: Event) {
     const target = event.target as HTMLInputElement;
     store.editActiveSnippet({ name: target.value.trim() });
+}
+
+function deleteSnippet() {
+    if (store.activeSnippet) {
+        modalStore.open({
+            title: "Подтвердите удаление",
+            message: `Вы уверены, что хотите удалить сниппет "${store.activeSnippet.name}"?`,
+            actions: [
+                {
+                    label: "Отмена",
+                    handler: () => modalStore.close(),
+                    variant: "secondary",
+                },
+                {
+                    label: "Удалить",
+                    handler: () => {
+                        store.deleteSnippet(store.activeSnippet!.name);
+                        modalStore.close();
+                    },
+                    variant: "danger",
+                },
+            ],
+        });
+    }
 }
 </script>
 
@@ -17,6 +43,15 @@ function onInput(event: Event) {
         <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isNameValid }"
             class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
             type="text" placeholder="Snippet name" />
+        <button v-if="store.activeSnippet && !store.isCreatingNew" @click="deleteSnippet"
+            class="bg-red-500 hover:bg-red-600 text-white rounded p-1.5 cursor-pointer transition-colors"
+            title="Delete snippet">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                    clip-rule="evenodd" />
+            </svg>
+        </button>
     </div>
 </template>
 

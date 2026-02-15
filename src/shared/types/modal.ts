@@ -1,5 +1,4 @@
 export type ModalAction = {
-    id: string;
     label: string;
     variant: 'primary' | 'secondary' | 'danger';
     handler?: () => void | Promise<void>;
