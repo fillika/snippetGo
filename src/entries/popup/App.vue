@@ -5,6 +5,7 @@ import Sidebar from "../../widgets/sidebar/ui/Sidebar.vue";
 import MainSection from "../../widgets/main-section/ui/MainSection.vue";
 import { MessageType } from "@/shared/types/messages";
 import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
+import ModalRoot from "@/shared/ui/modal/ModalRoot.vue";
 
 const store = useSnippetsStore();
 const activeSection = ref<ActiveSection>("snippets");
@@ -26,12 +27,12 @@ onMounted(() => {
             console.error("Failed to get storage:", response.error);
         }
     });
-});
 </script>
 
 <template>
     <div class="w-[420px] h-[500px] flex bg-gray-100 text-gray-800">
         <Sidebar @update:active-section="updateActiveSection" :active-section="activeSection" />
         <MainSection :active-section="activeSection" />
+        <ModalRoot />
     </div>
 </template>
