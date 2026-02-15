@@ -6,6 +6,7 @@ import MainSection from "../../widgets/main-section/ui/MainSection.vue";
 import { MessageType } from "@/shared/types/messages";
 import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
 import ModalRoot from "@/shared/ui/modal/ModalRoot.vue";
+import ToastsRoot from "@/shared/ui/toasts/ToastsRoot.vue";
 
 const store = useSnippetsStore();
 const activeSection = ref<ActiveSection>("snippets");
@@ -27,6 +28,7 @@ onMounted(() => {
             console.error("Failed to get storage:", response.error);
         }
     });
+});
 </script>
 
 <template>
@@ -34,5 +36,6 @@ onMounted(() => {
         <Sidebar @update:active-section="updateActiveSection" :active-section="activeSection" />
         <MainSection :active-section="activeSection" />
         <ModalRoot />
+        <ToastsRoot />
     </div>
 </template>
