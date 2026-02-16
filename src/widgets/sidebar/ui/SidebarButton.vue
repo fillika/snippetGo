@@ -4,7 +4,6 @@ import { ActiveSection } from '@shared/types';
 defineProps<{
     activeSection: ActiveSection;
     isActive: boolean;
-    text: string;
 }>();
 
 const emit = defineEmits<{
@@ -17,9 +16,9 @@ function onClick() {
 </script>
 
 <template>
-    <button class="w-12 h-12 rounded-lg hover:bg-gray-700 flex items-center justify-center cursor-pointer"
+    <button class="w-10 h-10 rounded-lg hover:bg-gray-700 flex items-center justify-center cursor-pointer"
         :class="isActive && 'bg-gray-700'" @click="onClick">
-        {{ text }}
+        <slot></slot>
     </button>
 </template>
 

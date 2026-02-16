@@ -3,6 +3,7 @@ import VerticalDivider from '@shared/ui/VerticalDivider.vue';
 import SnippetsList from './SnippetsList.vue';
 import SnippetEditor from './SnippetEditor.vue';
 import { useSnippetsStore } from '../model/snippetsStore';
+import EmptyState from './EmptyState.vue';
 
 const store = useSnippetsStore();
 </script>
@@ -13,11 +14,7 @@ const store = useSnippetsStore();
         <VerticalDivider />
         <div class="flex-1">
             <SnippetEditor v-if="store.activeSnippet !== null" />
-            <div v-else class="flex items-center justify-center h-full text-gray-400 text-lg italic p-1">
-                <p>
-                    Выберите сниппет или создайте новый
-                </p>
-            </div>
+            <EmptyState v-else />
         </div>
     </div>
 </template>
