@@ -7,7 +7,7 @@ import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 const store = useSnippetsStore();
 const modalStore = useModalStore();
 const toastStore = useToastsStore();
-const isNameValid = computed(() => store.isNameValid());
+const isSnippetValid = computed(() => store.isSnippetValid());
 
 function onInput(event: Event) {
     const target = event.target as HTMLInputElement;
@@ -16,9 +16,11 @@ function onInput(event: Event) {
 
 function deleteSnippet() {
     if (store.activeSnippet) {
+        const id = store.activeSnippet.id;
+        const currentSnippet = store.storage.data[id];
         modalStore.open({
             title: "Подтвердите удаление",
-            message: `Вы уверены, что хотите удалить сниппет "${store.activeSnippet.name}"?`,
+            message: `Вы уверены, что хотите удалить сниппет "${currentSnippet.name}"?`,
             actions: [
                 {
                     label: "Отмена",
@@ -30,7 +32,7 @@ function deleteSnippet() {
                     handler: async () => {
                         if (!store.activeSnippet) return;
 
-                        const { success, message } = await store.deleteSnippet(store.activeSnippet.id);
+                        const { success, message } = await store.deleteSnippet(id);
                         modalStore.close();
                         toastStore.add({
                             message: message,
@@ -48,7 +50,7 @@ function deleteSnippet() {
 <template>
     <div class="flex items-center gap-1 mb-2">
         <span class="bg-gray-200 text-gray-800 px-2 py-1 rounded">/</span>
-        <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isNameValid }"
+        <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isSnippetValid }"
             class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
             type="text" placeholder="Snippet name" />
         <button v-if="store.activeSnippet && !store.isCreatingNew" @click="deleteSnippet"

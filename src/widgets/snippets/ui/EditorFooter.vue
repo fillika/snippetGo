@@ -5,7 +5,7 @@ import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 
 const store = useSnippetsStore();
 const toastStore = useToastsStore();
-const isNameValid = computed(() => store.isNameValid());
+const canSaveChanges = computed(() => store.canSaveChanges());
 
 function onCancel() {
     store.clearActiveSnippet();
@@ -26,7 +26,7 @@ async function onSave() {
             class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 cursor-pointer">Отменить</button>
         <button @click="onSave"
             class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="!isNameValid">Сохранить</button>
+            :disabled="!canSaveChanges">Сохранить</button>
     </div>
 </template>
 

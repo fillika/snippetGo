@@ -1,9 +1,34 @@
 <script setup lang="ts">
+import { useModalStore } from '@/shared/ui/modal/modal.store';
 import { useSnippetsStore } from '../model/snippetsStore';
 import SnippetsListItem from './SnippetsListItem.vue';
 const store = useSnippetsStore();
+const modalStore = useModalStore();
 
 function handleSnippetClick(id: string) {
+    if (store.activeSnippet && store.isCreatingNew || store.isEditingExisting) {
+        modalStore.open({
+            title: "Подтвердите действие",
+            message: "У вас есть несохраненные изменения. Вы уверены, что хотите продолжить без сохранения?",
+            actions: [
+                {
+                    label: "Отмена",
+                    handler: () => modalStore.close(),
+                    variant: "secondary",
+                },
+                {
+                    label: "Продолжить",
+                    handler: () => {
+                        modalStore.close();
+                        store.clearActiveSnippet();
+                        store.selectSnippet(id);
+                    },
+                    variant: "danger",
+                },
+            ],
+        });
+        return;
+    }
     store.selectSnippet(id);
 }
 
@@ -20,8 +45,7 @@ function createNewSnippet() {
         </button>
         <ul class="flex flex-col gap-1 p-1">
             <SnippetsListItem v-if="store.isCreatingNew && store.activeSnippet" :is-active="store.isCreatingNew"
-                :text="store.activeSnippet?.name || ''"
-                @update:select="handleSnippetClick(store.activeSnippet?.name)" />
+                :text="store.activeSnippet?.name || '<blank>'" />
 
             <SnippetsListItem v-for="id in store.storage.order" :key="id" :is-active="store.activeSnippet?.id === id"
                 :text="store.storage.data[id].name" @update:select="handleSnippetClick(id)" />
