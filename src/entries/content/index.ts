@@ -1,10 +1,12 @@
 import { MessageType } from "@/shared/types/messages";
 import { getDeepActiveElement, replaceTextInInput } from "./utils";
 import { SnippetsStorage } from "@/shared/types";
+import { getStorage } from "./messages/getStorage";
 
 let cmd = "";
 let isRecording = false;
 let storage: SnippetsStorage | null = null;
+let cmdMap: Record<string, string> = {};
 
 document.addEventListener("keydown", (event) => {
     if (!isRecording) {
@@ -35,7 +37,6 @@ document.addEventListener("keydown", (event) => {
     }
 
     if (event.key === " " || event.key === "Enter") {
-        event.preventDefault();
         const snippetContent = getSnippetContent(cmd.trim());
         if (snippetContent !== undefined) {
             const activeEl = getDeepActiveElement(document);
@@ -43,6 +44,7 @@ document.addEventListener("keydown", (event) => {
                 return;
             }
 
+            event.preventDefault();
             switch (activeEl.tagName) {
                 case "TEXTAREA":
                 case "INPUT":
@@ -59,30 +61,30 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-chrome.runtime.sendMessage({
-    type: MessageType.GET_STORAGE,
-}, (response) => {
-    if (chrome.runtime.lastError) {
-        console.error("Failed to get storage:", chrome.runtime.lastError);
-        return;
-    }
-    if (response && response.success) {
-        storage = response.payload;
-    } else {
-        console.error("Failed to get storage:", response.error);
-    }
-});
+getStorage()
+    .then((storage) => {
+        cmdMap = {};
+        generateCmdMapFromStorage(storage);
+    })
+    .catch((error) => {
+        console.error("Failed to get storage:", error);
+    });
 
 chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any }) => {
     switch (message.type) {
-        case MessageType.STORAGE_UPDATED:
+        case MessageType.STORAGE_UPDATED: {
             storage = message.payload;
             break;
-        default:
-        // todo: handle other messages
+        }
     }
 });
 
-function getSnippetContent(name: string): string | undefined {
-    return storage?.data[name];
+function getSnippetContent(cmdName: string): string | undefined {
+    return cmdMap[cmdName];
+}
+
+function generateCmdMapFromStorage(storage: SnippetsStorage) {
+    for (const snippet of Object.values(storage.data)) {
+        cmdMap[snippet.name] = snippet.content;
+    }
 }

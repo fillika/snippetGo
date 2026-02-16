@@ -47,24 +47,31 @@ export async function saveSnippet(data: Snippet): Promise<SnippetsStorage> {
         storage = createDefaultStorage();
     }
 
-    storage.data[data.name] = data.content;
-    if (!storage.order.includes(data.name)) {
-        storage.order.push(data.name);
-    }
-    storage.meta.lastUpdAt = Date.now();
-    await saveStorageToLocal(storage);
-
-    const isSuccess = await updateSyncStorage(storage);
-    if (isSuccess) {
-        const date = Date.now();
-        storage.meta.lastUpdAt = date;
-        storage.meta.lastSyncAt = date;
-        await saveStorageToLocal(storage);
-    } else {
-        // todo: ???
+    const id = data.id;
+    storage.data[id] = data;
+    if (!storage.order.includes(id)) {
+        storage.order.unshift(id);
     }
 
-    return storage;
+    return await updateStorage(storage);
+}
+
+export async function deleteSnippet(id: string) {
+    let storage: SnippetsStorage;
+    try {
+        storage = (await getStorageFromLocal()) || createDefaultStorage();
+    } catch (error) {
+        console.error("Failed to get local storage. Using default.", error);
+        storage = createDefaultStorage();
+    }
+
+    delete storage.data[id];
+    const idx = storage.order.findIndex(orderId => orderId === id);
+    if (idx !== -1) {
+        storage.order.splice(idx, 1);
+    }
+
+    return await updateStorage(storage);
 }
 
 export async function updateSyncStorage(data: SnippetsStorage): Promise<boolean> {
@@ -99,4 +106,19 @@ export function createDefaultStorage(): SnippetsStorage {
             lastUpdAt: 0,
         },
     };
+}
+
+async function updateStorage(storage: SnippetsStorage) {
+    const isSuccess = await updateSyncStorage(storage);
+    if (isSuccess) {
+        const date = Date.now();
+        storage.meta.lastUpdAt = date;
+        storage.meta.lastSyncAt = date;
+        await saveStorageToLocal(storage);
+    } else {
+        // todo: failed??? No internet? Retry?
+        await saveStorageToLocal(storage);
+    }
+
+    return storage;
 }

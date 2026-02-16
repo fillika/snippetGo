@@ -2,9 +2,11 @@
 import { computed } from 'vue';
 import { useSnippetsStore } from '../model/snippetsStore';
 import { useModalStore } from '@/shared/ui/modal/modal.store';
+import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 
 const store = useSnippetsStore();
 const modalStore = useModalStore();
+const toastStore = useToastsStore();
 const isNameValid = computed(() => store.isNameValid());
 
 function onInput(event: Event) {
@@ -25,9 +27,15 @@ function deleteSnippet() {
                 },
                 {
                     label: "Удалить",
-                    handler: () => {
-                        store.deleteSnippet(store.activeSnippet!.name);
+                    handler: async () => {
+                        if (!store.activeSnippet) return;
+
+                        const { success, message } = await store.deleteSnippet(store.activeSnippet.id);
                         modalStore.close();
+                        toastStore.add({
+                            message: message,
+                            type: success ? "success" : "error",
+                        });
                     },
                     variant: "danger",
                 },

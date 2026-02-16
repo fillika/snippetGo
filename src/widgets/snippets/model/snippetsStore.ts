@@ -1,7 +1,8 @@
-import { saveSnippetToStorage } from "@/entries/content/messages/saveSnippet";
+import { saveSnippetToStorage } from "@/widgets/snippets/messages/saveSnippet";
 import { createDefaultStorage } from "@/shared/lib/storage/snippets.storage";
 import { Snippet, SnippetsStorage } from "@/shared/types";
 import { defineStore } from "pinia";
+import { deleteSnippet } from "../messages/deleteSnippet";
 
 export const useSnippetsStore = defineStore("snippets", {
     state: () => ({
@@ -13,7 +14,8 @@ export const useSnippetsStore = defineStore("snippets", {
         startNewSnippet() {
             this.isCreatingNew = true;
             this.activeSnippet = {
-                name: "new_cdm",
+                id: crypto.randomUUID(),
+                name: "new_cmd",
                 content: "",
             };
         },
@@ -36,7 +38,7 @@ export const useSnippetsStore = defineStore("snippets", {
             if (this.isCreatingNew) {
                 try {
                     await saveSnippetToStorage(this.activeSnippet);
-                    this.addSnippet(this.activeSnippet.name, this.activeSnippet.content);
+                    this.addSnippet();
                     this.isCreatingNew = false;
                     return {
                         success: true,
@@ -60,19 +62,22 @@ export const useSnippetsStore = defineStore("snippets", {
             this.activeSnippet = null;
             this.isCreatingNew = false;
         },
-        selectSnippet(name: string) {
-            const content = this.storage.data[name];
-            if (content !== undefined) {
-                this.activeSnippet = { name, content };
+        selectSnippet(id: string) {
+            const snippet = this.storage.data[id];
+            if (snippet !== undefined) {
+                this.activeSnippet = snippet;
             }
         },
         deselectSnippet() {
             this.activeSnippet = null;
         },
-        addSnippet(name: string, content: string) {
-            this.storage.data[name] = content;
-            if (!this.storage.order.includes(name)) {
-                this.storage.order.push(name);
+        addSnippet() {
+            if (this.activeSnippet) {
+                const { id } = this.activeSnippet;
+                this.storage.data[id] = this.activeSnippet;
+                if (!this.storage.order.includes(id)) {
+                    this.storage.order.unshift(id);
+                }
             }
         },
         async updateSnippet(name: string, content: string) {
@@ -81,28 +86,34 @@ export const useSnippetsStore = defineStore("snippets", {
             }
 
             if (name === this.activeSnippet.name) {
-                this.storage.data[name] = content;
+                // this.storage.data[name] = content;
                 // todo send update to storage to background
                 return;
             }
 
             try {
-                await saveSnippetToStorage(this.activeSnippet);
-                this.deleteSnippet(this.activeSnippet.name); // todo: send update to storage to background
-                this.addSnippet(this.activeSnippet.name, this.activeSnippet.content);
+                // await saveSnippetToStorage(this.activeSnippet);
+                // this.addSnippet();
                 return true;
             } catch (error) {
                 console.error("Failed to save snippet:", error);
                 return false;
             }
         },
-        deleteSnippet(name: string) {
-            delete this.storage.data[name];
-            const index = this.storage.order.indexOf(name);
-            if (index !== -1) {
-                // todo send delete to storage to background
-                this.storage.order.splice(index, 1);
+        async deleteSnippet(id: string): Promise<{ success: boolean; message: string }> {
+            try {
+                await deleteSnippet(id);
                 this.activeSnippet = null;
+                return {
+                    success: true,
+                    message: "Сниппет успешно удалён",
+                };
+            } catch (error) {
+                const message = "Ошибка при удалении сниппета:" + (error instanceof Error ? error.message : String(error));
+                return {
+                    success: false,
+                    message,
+                }
             }
         },
         setStorage(storage: SnippetsStorage) {
@@ -120,7 +131,13 @@ export const useSnippetsStore = defineStore("snippets", {
             return true;
         },
         isNameUnique(name: string): boolean {
-            return !this.storage.data.hasOwnProperty(name);
+            const snippets = Object.values(this.storage.data)
+            for (const snippet of snippets) {
+                if (snippet.name === name) {
+                    return false;
+                }
+            }
+            return true;
         },
     }
 });
