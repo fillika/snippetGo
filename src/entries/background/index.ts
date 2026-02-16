@@ -1,6 +1,7 @@
-import { getStorageFromLocal, initializeStorage, saveSnippet, deleteSnippet } from "@/shared/lib/storage/snippets.storage";
+import { getStorageFromLocal, initializeStorage, saveSnippet, deleteSnippet, updateSnippet } from "@/shared/lib/storage/snippets.storage";
 import { MessageType } from "@/shared/types/messages";
 import { broadcastStorageUpdated } from "./utils";
+import { Snippet } from "@/shared/types";
 
 chrome.runtime.onInstalled.addListener(() => {
     init();
@@ -53,6 +54,21 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                     sendResponse({
                         success: false,
                         error: error.message || "Failed to delete snippet",
+                    })
+                });
+            break;
+        }
+        case MessageType.UPDATE_SNIPPET: {
+            const { id, ...data } = message.payload as { id: string } & Snippet;
+            updateSnippet(id, data)
+                .then(async (storage) => {
+                    sendResponse({ success: true });
+                    await broadcastStorageUpdated(storage);
+                })
+                .catch(error => {
+                    sendResponse({
+                        success: false,
+                        error: error.message || "Failed to update snippet",
                     })
                 });
             break;

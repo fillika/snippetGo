@@ -63,8 +63,7 @@ document.addEventListener("keydown", (event) => {
 
 getStorage()
     .then((storage) => {
-        cmdMap = {};
-        generateCmdMapFromStorage(storage);
+        updateStorage(storage);
     })
     .catch((error) => {
         console.error("Failed to get storage:", error);
@@ -73,11 +72,17 @@ getStorage()
 chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any }) => {
     switch (message.type) {
         case MessageType.STORAGE_UPDATED: {
-            storage = message.payload;
+            updateStorage(message.payload);
             break;
         }
     }
 });
+
+function updateStorage(newStorage: SnippetsStorage) {
+    storage = newStorage;
+    cmdMap = {};
+    generateCmdMapFromStorage(storage);
+}
 
 function getSnippetContent(cmdName: string): string | undefined {
     return cmdMap[cmdName];

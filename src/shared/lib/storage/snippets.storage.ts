@@ -74,6 +74,23 @@ export async function deleteSnippet(id: string) {
     return await updateStorage(storage);
 }
 
+export async function updateSnippet(id: string, data: Snippet): Promise<SnippetsStorage> {
+    let storage: SnippetsStorage;
+    try {
+        storage = (await getStorageFromLocal()) || createDefaultStorage();
+    } catch (error) {
+        console.error("Failed to get local storage. Using default.", error);
+        storage = createDefaultStorage();
+    }
+
+    if (!storage.data[id]) {
+        throw new Error("Snippet with id " + id + " does not exist");
+    }
+
+    storage.data[id] = data;
+    return await updateStorage(storage);
+}
+
 export async function updateSyncStorage(data: SnippetsStorage): Promise<boolean> {
     try {
         await chrome.storage.sync.set({ [SNIPPETS_STORAGE_KEY]: data });

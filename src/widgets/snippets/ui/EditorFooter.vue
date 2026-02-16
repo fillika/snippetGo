@@ -12,11 +12,14 @@ function onCancel() {
 }
 
 async function onSave() {
-    const result = await store.saveSnippet();
-    toastStore.add({
-        message: result.message,
-        type: result.success ? "success" : "error",
-    });
+    if (store.activeSnippet) {
+        const cb = store.isCreatingNew ? store.saveSnippet : store.updateSnippet;
+        const result = await cb();
+        toastStore.add({
+            message: result.message,
+            type: result.success ? "success" : "error",
+        });
+    }
 }
 </script>
 

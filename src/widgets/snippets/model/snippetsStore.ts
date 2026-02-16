@@ -3,6 +3,7 @@ import { createDefaultStorage } from "@/shared/lib/storage/snippets.storage";
 import { Snippet, SnippetsStorage } from "@/shared/types";
 import { defineStore } from "pinia";
 import { deleteSnippet } from "../messages/deleteSnippet";
+import { updateSnippetInStorage } from "../messages/updateSnippet";
 
 type ActiveSnippet = (Snippet & { id: string }) | null;
 
@@ -55,6 +56,7 @@ export const useSnippetsStore = defineStore("snippets", {
                     content: this.activeSnippet.content,
                 });
                 this.isCreatingNew = false;
+                this.selectSnippet(this.activeSnippet.id);
                 return {
                     success: true,
                     message: "Успешно сохранено",
@@ -77,23 +79,27 @@ export const useSnippetsStore = defineStore("snippets", {
                 this.activeSnippet = { id, ...snippet };
             }
         },
-        async updateSnippet(name: string, content: string) {
+        async updateSnippet() {
             if (!this.activeSnippet) {
-                return;
-            }
-
-            if (name === this.activeSnippet.name) {
-                // this.storage.data[name] = content;
-                // todo send update to storage to background
-                return;
+                return {
+                    success: false,
+                    message: "Нет активного сниппета для обновления",
+                };
             }
 
             try {
-                // await saveSnippetToStorage(this.activeSnippet);
-                return true;
+                await updateSnippetInStorage(this.activeSnippet);
+                this.isEditingExisting = false;
+                return {
+                    success: true,
+                    message: "Успешно обновлено",
+                };
             } catch (error) {
                 console.error("Failed to save snippet:", error);
-                return false;
+                return {
+                    success: false,
+                    message: "Ошибка при обновлении сниппета:" + (error instanceof Error ? error.message : String(error)),
+                };
             }
         },
         async deleteSnippet(id: string): Promise<{ success: boolean; message: string }> {
