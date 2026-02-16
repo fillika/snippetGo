@@ -15,12 +15,20 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                     sendResponse({ success: true, payload: storage });
                 })
                 .catch((error) => {
-                    console.error("Failed to get storage:", error);
                     sendResponse({ success: false, error: error.message || "Failed to get storage" });
                 });
+            break;
         }
         case MessageType.SAVE_SNIPPET: {
             const snippet = message.payload;
+            if (!snippet || !snippet.name || !snippet.content) {
+                sendResponse({
+                    success: false,
+                    error: "Invalid snippet data",
+                });
+                return;
+            }
+
             saveSnippet(snippet)
                 .then(async (storage) => {
                     sendResponse({ success: true });

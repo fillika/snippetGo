@@ -47,7 +47,7 @@ export async function saveSnippet(data: Snippet): Promise<SnippetsStorage> {
         storage = createDefaultStorage();
     }
 
-    const id = data.id;
+    const id = crypto.randomUUID();
     storage.data[id] = data;
     if (!storage.order.includes(id)) {
         storage.order.unshift(id);
@@ -114,11 +114,9 @@ async function updateStorage(storage: SnippetsStorage) {
         const date = Date.now();
         storage.meta.lastUpdAt = date;
         storage.meta.lastSyncAt = date;
-        await saveStorageToLocal(storage);
     } else {
         // todo: failed??? No internet? Retry?
-        await saveStorageToLocal(storage);
     }
-
+    await saveStorageToLocal(storage);
     return storage;
 }

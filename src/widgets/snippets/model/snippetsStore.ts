@@ -4,11 +4,14 @@ import { Snippet, SnippetsStorage } from "@/shared/types";
 import { defineStore } from "pinia";
 import { deleteSnippet } from "../messages/deleteSnippet";
 
+type ActiveSnippet = (Snippet & { id: string }) | null;
+
 export const useSnippetsStore = defineStore("snippets", {
     state: () => ({
         storage: createDefaultStorage(),
         isCreatingNew: false,
-        activeSnippet: null as Snippet | null,
+        isEditingExisting: false,
+        activeSnippet: null as ActiveSnippet,
     }),
     actions: {
         startNewSnippet() {
@@ -35,26 +38,27 @@ export const useSnippetsStore = defineStore("snippets", {
                 };
             }
 
-            if (this.isCreatingNew) {
-                try {
-                    await saveSnippetToStorage(this.activeSnippet);
-                    this.addSnippet();
-                    this.isCreatingNew = false;
-                    return {
-                        success: true,
-                        message: "Успешно сохранено",
-                    };
-                } catch (error) {
-                    return {
-                        success: false,
-                        message: "Ошибка при сохранении сниппета:" + (error instanceof Error ? error.message : String(error)),
-                    }
-                }
-            } else {
-                // todo: update existing snippet
+            if (!this.isCreatingNew) {
                 return {
                     success: false,
-                    message: "Редактирование существующих сниппетов пока не реализовано",
+                    message: "Неправильный метод для редактирования сниппета",
+                };
+            }
+
+            try {
+                await saveSnippetToStorage({
+                    name: this.activeSnippet.name,
+                    content: this.activeSnippet.content,
+                });
+                this.isCreatingNew = false;
+                return {
+                    success: true,
+                    message: "Успешно сохранено",
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    message: "Ошибка при сохранении сниппета:" + (error instanceof Error ? error.message : String(error)),
                 }
             }
         },
@@ -65,20 +69,11 @@ export const useSnippetsStore = defineStore("snippets", {
         selectSnippet(id: string) {
             const snippet = this.storage.data[id];
             if (snippet !== undefined) {
-                this.activeSnippet = snippet;
+                this.activeSnippet = { id, ...snippet };
             }
         },
         deselectSnippet() {
             this.activeSnippet = null;
-        },
-        addSnippet() {
-            if (this.activeSnippet) {
-                const { id } = this.activeSnippet;
-                this.storage.data[id] = this.activeSnippet;
-                if (!this.storage.order.includes(id)) {
-                    this.storage.order.unshift(id);
-                }
-            }
         },
         async updateSnippet(name: string, content: string) {
             if (!this.activeSnippet) {
@@ -93,7 +88,6 @@ export const useSnippetsStore = defineStore("snippets", {
 
             try {
                 // await saveSnippetToStorage(this.activeSnippet);
-                // this.addSnippet();
                 return true;
             } catch (error) {
                 console.error("Failed to save snippet:", error);

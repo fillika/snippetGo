@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { Snippet } from '@/shared/types';
 import { useSnippetsStore } from '../model/snippetsStore';
 import SnippetsListItem from './SnippetsListItem.vue';
 const store = useSnippetsStore();
 
-function handleSnippetClick(id: Snippet["id"]) {
+function handleSnippetClick(id: string) {
     store.selectSnippet(id);
 }
 
@@ -24,9 +23,8 @@ function createNewSnippet() {
                 :text="store.activeSnippet?.name || ''"
                 @update:select="handleSnippetClick(store.activeSnippet?.name)" />
 
-            <SnippetsListItem v-for="id in store.storage.order" :key="id"
-                :is-active="store.activeSnippet?.id === id" :text="store.storage.data[id].name"
-                @update:select="handleSnippetClick(id)" />
+            <SnippetsListItem v-for="id in store.storage.order" :key="id" :is-active="store.activeSnippet?.id === id"
+                :text="store.storage.data[id].name" @update:select="handleSnippetClick(id)" />
         </ul>
     </aside>
 </template>
