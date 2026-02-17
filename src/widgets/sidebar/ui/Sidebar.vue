@@ -19,7 +19,7 @@ function setActive(section: Props["activeSection"]) {
     <aside class="w-[54px] bg-gray-900 text-white flex flex-col justify-between">
         <div class="flex flex-col items-center gap-2 py-2">
             <SidebarButton :active-section="activeSection" :is-active="activeSection === 'snippets'"
-                @update:click="setActive('snippets')" text="S">
+                @update:click="setActive('snippets')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -27,8 +27,8 @@ function setActive(section: Props["activeSection"]) {
                 </svg>
             </SidebarButton>
 
-            <SidebarButton :active-section="activeSection" :is-active="activeSection === 'other'"
-                @update:click="setActive('other')">
+            <SidebarButton :active-section="activeSection" :is-active="activeSection === 'about'"
+                @update:click="setActive('about')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

@@ -1,4 +1,4 @@
-export type ActiveSection = "snippets" | "other" | "settings";
+export type ActiveSection = "snippets" | "about" | "settings";
 
 export type Snippet = {
     name: string;
