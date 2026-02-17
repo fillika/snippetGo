@@ -1,12 +1,52 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useSnippetsStore } from '@/widgets/snippets/model/snippetsStore';
 import { exportToJson } from '../lib/exportToJSON';
 import RowWrapper from './RowWrapper.vue';
+import { importFromJson } from '../lib/importFromJSON';
+import { validateStorageData } from '../lib/validateStorageData';
+import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
+import { updateStorage } from '../messages/updateStorage';
 
+const refInput = ref<HTMLInputElement | null>(null);
 const store = useSnippetsStore();
+const toastStore = useToastsStore();
 
 function onExportClick() {
     exportToJson(store.storage);
+}
+
+function onImportClick() {
+    refInput.value?.click();
+}
+
+async function handleFileSelect(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+        try {
+            const parsedStorage = await importFromJson(file);
+            const isValid = validateStorageData(parsedStorage);
+            if (!isValid) {
+                throw new Error('Неверный формат данных');
+            }
+            await updateStorage(parsedStorage);
+            toastStore.add({
+                type: 'success',
+                message: 'Данные успешно импортированы',
+            });
+        } catch (error) {
+            const errMsg = error instanceof Error ? error.message : String(error);
+            toastStore.add({
+                type: 'error',
+                message: `Ошибка при импорте: ${errMsg}`,
+            });
+        } finally {
+            if (refInput.value) {
+                refInput.value.value = '';
+            }
+        }
+    }
 }
 </script>
 
@@ -19,9 +59,12 @@ function onExportClick() {
                     class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
                     Экспорт
                 </button>
-                <button class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
+                <button @click="onImportClick"
+                    class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
                     Импорт
                 </button>
+                <input ref="refInput" type="file" accept=".json,application/json" class="hidden"
+                    @change="handleFileSelect">
             </div>
         </div>
     </RowWrapper>

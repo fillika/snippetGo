@@ -125,7 +125,7 @@ export function createDefaultStorage(): SnippetsStorage {
     };
 }
 
-async function updateStorage(storage: SnippetsStorage) {
+export async function updateStorage(storage: SnippetsStorage) {
     const isSuccess = await updateSyncStorage(storage);
     if (isSuccess) {
         const date = Date.now();
