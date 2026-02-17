@@ -38,7 +38,7 @@ function createNewSnippet() {
 </script>
 
 <template>
-    <aside class="w-28 bg-gray-100 h-full flex flex-col overflow-y-auto">
+    <aside class="w-30 bg-gray-100 h-full flex flex-col overflow-y-auto">
         <button @click="createNewSnippet" :disabled="store.isCreatingNew"
             class="bg-blue-500 hover:bg-blue-600 text-white rounded cursor-pointer m-1 disabled:opacity-50 disabled:cursor-not-allowed">
             <span class="text-lg font-medium">+</span>

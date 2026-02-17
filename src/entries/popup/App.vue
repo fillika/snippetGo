@@ -40,7 +40,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="w-[420px] h-[500px] flex bg-gray-100 text-gray-800">
+    <div class="w-[480px] h-[480px] flex bg-gray-100 text-gray-800">
         <Sidebar @update:active-section="updateActiveSection" :active-section="activeSection" />
         <MainSection :active-section="activeSection" />
         <ModalRoot />

@@ -12,6 +12,8 @@ function onInput(event: Event) {
     <div class="flex-1">
         <textarea :value="store.activeSnippet?.content" @input="onInput"
             class="w-full h-full border border-gray-300 rounded p-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+            id="editorTextarea"
+            name="snippet content"
             placeholder="Snippet content..."></textarea>
     </div>
 </template>

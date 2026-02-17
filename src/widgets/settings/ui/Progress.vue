@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSnippetsStore } from '@/widgets/snippets/model/snippetsStore';
+import RowWrapper from './RowWrapper.vue';
 
 const oneKb = 1024;
 const maxByte = 99 * oneKb;

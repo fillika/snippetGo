@@ -49,12 +49,14 @@ function deleteSnippet() {
 
 <template>
     <div class="flex items-center gap-1 mb-2">
-        <span class="bg-gray-200 text-gray-800 px-2 py-1 rounded">/</span>
+        <span class="bg-gray-200 text-gray-800 w-7 h-7 rounded flex items-center justify-center">/</span>
         <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isSnippetValid }"
-            class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
+            id="snippetName"
+            name="snippet name"
             type="text" placeholder="Snippet name" />
         <button v-if="store.activeSnippet && !store.isCreatingNew" @click="deleteSnippet"
-            class="bg-red-500 hover:bg-red-600 text-white rounded p-1.5 cursor-pointer transition-colors"
+            class="bg-red-500 hover:bg-red-600 text-white rounded p-1.5 cursor-pointer transition-colors h-7 w-7 flex items-center justify-center"
             title="Delete snippet">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd"

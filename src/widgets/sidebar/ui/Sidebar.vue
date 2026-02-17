@@ -16,7 +16,7 @@ function setActive(section: Props["activeSection"]) {
 </script>
 
 <template>
-    <aside class="w-[54px] bg-gray-900 text-white flex flex-col justify-between">
+    <aside class="w-[56px] bg-gray-900 text-white flex flex-col justify-between">
         <div class="flex flex-col items-center gap-2 py-2">
             <SidebarButton :active-section="activeSection" :is-active="activeSection === 'snippets'"
                 @update:click="setActive('snippets')">
