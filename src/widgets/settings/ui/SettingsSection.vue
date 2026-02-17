@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DataManagment from './DataManagment.vue';
 import Progress from './Progress.vue';
 import RowWrapper from './RowWrapper.vue';
 </script>
@@ -14,19 +15,7 @@ import RowWrapper from './RowWrapper.vue';
             </select>
         </div>
     </RowWrapper>
-    <RowWrapper>
-        <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-600">Данные</span>
-            <div class="flex gap-1 ml-auto">
-                <button class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
-                    Экспорт
-                </button>
-                <button class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
-                    Импорт
-                </button>
-            </div>
-        </div>
-    </RowWrapper>
+    <DataManagment />
 </template>
 
 <style scoped></style>
