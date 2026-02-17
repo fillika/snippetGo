@@ -5,7 +5,7 @@ export function exportToJson(data: SnippetsStorage) {
     const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const date = new Date().toISOString().split('T')[0];
-    const filename = `snippets-backup-${date}.json`;
+    const filename = `snippets-${date}.json`;
 
     const link = document.createElement('a');
     link.href = url;

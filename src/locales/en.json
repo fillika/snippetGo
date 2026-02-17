@@ -1,0 +1,98 @@
+{
+    "sidebar": {
+        "snippets": "Snippets",
+        "about": "About",
+        "settings": "Settings"
+    },
+    "snippets": {
+        "input": {
+            "placeholder": "Enter snippet command (without /)"
+        },
+        "deleteBtn": {
+            "title": "Delete snippet"
+        },
+        "editor": {
+            "save": "Save",
+            "cancel": "Cancel",
+            "delete": "Delete"
+        },
+        "emptyState": {
+            "title": "Select a snippet or create a new one",
+            "action": "Press \"+\" to start"
+        }
+    },
+    "about": {
+        "title": "About Extension",
+        "version": "Version",
+        "description": {
+            "free": "Free extension without ads.",
+            "storage": "All data is stored locally in your browser. If Chrome sync is enabled, settings may sync between devices via your Google account.",
+            "limit": "Maximum storage size —",
+            "limitValue": "100 Kb",
+            "trackUsage": "Current usage can be tracked in settings."
+        },
+        "howToUse": {
+            "title": "How to use",
+            "create": "Click",
+            "createOnTab": "on the \"Snippets\" tab and create a new snippet.",
+            "commandNote": "Command (trigger) must be unique and cannot contain / symbol",
+            "trigger": "When entering a command starting with",
+            "triggerReplace": "it will automatically be replaced with the snippet content.",
+            "example": {
+                "label": "Example:",
+                "text": "create a snippet with command",
+                "and": "and when typing",
+                "replace": "text will be replaced with your template."
+            }
+        },
+        "data": {
+            "title": "Your Data",
+            "description": "Export/import all snippets in JSON format is available in settings. Keep backups locally on your device."
+        }
+    },
+    "settings": {
+        "usage": {
+            "title": "Storage used"
+        },
+        "language": {
+            "title": "Language"
+        },
+        "dataManagement": {
+            "title": "Data",
+            "export": "Export",
+            "import": "Import"
+        }
+    },
+    "notifications": {
+        "errors": {
+            "nameNotUnique": "Snippet name must be unique and not empty",
+            "wrongMethod": "Wrong method for editing snippet",
+            "noActiveSnippet": "No active snippet to update",
+            "saveFailed": "Error saving snippet",
+            "updateFailed": "Error updating snippet",
+            "deleteFailed": "Error deleting snippet",
+            "changeLanguageFailed": "Error changing language"
+        },
+        "success": {
+            "saved": "Successfully saved",
+            "updated": "Successfully updated",
+            "deleted": "Snippet successfully deleted"
+        }
+    },
+    "confirmations": {
+        "actions": {
+            "delete": "Delete",
+            "cancel": "Cancel",
+            "continue": "Continue",
+            "confirm": "Confirm"
+        },
+        "deleteSnippet": {
+            "title": "Confirm deletion",
+            "message": "Are you sure you want to delete snippet \"{name}\"?"
+        },
+        "unsavedChanges": {
+            "title": "Confirm action",
+            "message": "You have unsaved changes. Are you sure you want to continue without saving?"
+        }
+    }
+}

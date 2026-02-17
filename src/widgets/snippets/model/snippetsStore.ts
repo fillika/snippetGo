@@ -4,8 +4,11 @@ import { Snippet, SnippetsStorage } from "@/shared/types";
 import { defineStore } from "pinia";
 import { deleteSnippet } from "../messages/deleteSnippet";
 import { updateSnippetInStorage } from "../messages/updateSnippet";
+import i18n from "@/entries/popup/i18n";
 
 type ActiveSnippet = (Snippet & { id: string }) | null;
+
+const { t } = i18n.global;
 
 export const useSnippetsStore = defineStore("snippets", {
     state: () => ({
@@ -39,14 +42,14 @@ export const useSnippetsStore = defineStore("snippets", {
             if (!this.activeSnippet || !this.isNameUnique(this.activeSnippet.name)) {
                 return {
                     success: false,
-                    message: "Название сниппета должно быть уникальным и не пустым",
+                    message: t('notifications.errors.nameNotUnique'),
                 };
             }
 
             if (!this.isCreatingNew) {
                 return {
                     success: false,
-                    message: "Неправильный метод для редактирования сниппета",
+                    message: t('notifications.errors.wrongMethod'),
                 };
             }
 
@@ -59,12 +62,13 @@ export const useSnippetsStore = defineStore("snippets", {
                 this.selectSnippet(this.activeSnippet.id);
                 return {
                     success: true,
-                    message: "Успешно сохранено",
+                    message: t('notifications.success.saved'),
                 };
             } catch (error) {
+                const errMsg = error instanceof Error ? error.message : String(error);
                 return {
                     success: false,
-                    message: "Ошибка при сохранении сниппета:" + (error instanceof Error ? error.message : String(error)),
+                    message: t('notifications.errors.saveFailed') + ": " + errMsg,
                 }
             }
         },
@@ -83,7 +87,7 @@ export const useSnippetsStore = defineStore("snippets", {
             if (!this.activeSnippet) {
                 return {
                     success: false,
-                    message: "Нет активного сниппета для обновления",
+                    message: t('notifications.errors.noActiveSnippet'),
                 };
             }
 
@@ -92,13 +96,13 @@ export const useSnippetsStore = defineStore("snippets", {
                 this.isEditingExisting = false;
                 return {
                     success: true,
-                    message: "Успешно обновлено",
+                    message: t('notifications.success.updated'),
                 };
             } catch (error) {
-                console.error("Failed to save snippet:", error);
+                const errMsg = error instanceof Error ? error.message : String(error);
                 return {
                     success: false,
-                    message: "Ошибка при обновлении сниппета:" + (error instanceof Error ? error.message : String(error)),
+                    message: t('notifications.errors.updateFailed') + ": " + errMsg,
                 };
             }
         },
@@ -108,13 +112,13 @@ export const useSnippetsStore = defineStore("snippets", {
                 this.activeSnippet = null;
                 return {
                     success: true,
-                    message: "Сниппет успешно удалён",
+                    message: t('notifications.success.deleted'),
                 };
             } catch (error) {
-                const message = "Ошибка при удалении сниппета:" + (error instanceof Error ? error.message : String(error));
+                const errMsg = error instanceof Error ? error.message : String(error);
                 return {
                     success: false,
-                    message,
+                    message: t('notifications.errors.deleteFailed') + ": " + errMsg,
                 }
             }
         },

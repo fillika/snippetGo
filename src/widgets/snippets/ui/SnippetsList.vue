@@ -2,22 +2,25 @@
 import { useModalStore } from '@/shared/ui/modal/modal.store';
 import { useSnippetsStore } from '../model/snippetsStore';
 import SnippetsListItem from './SnippetsListItem.vue';
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const store = useSnippetsStore();
 const modalStore = useModalStore();
 
 function handleSnippetClick(id: string) {
     if (store.activeSnippet && store.isCreatingNew || store.isEditingExisting) {
         modalStore.open({
-            title: "Подтвердите действие",
-            message: "У вас есть несохраненные изменения. Вы уверены, что хотите продолжить без сохранения?",
+            title: t('confirmations.unsavedChanges.title'),
+            message: t('confirmations.unsavedChanges.message'),
             actions: [
                 {
-                    label: "Отмена",
+                    label: t('confirmations.actions.cancel'),
                     handler: () => modalStore.close(),
                     variant: "secondary",
                 },
                 {
-                    label: "Продолжить",
+                    label: t('confirmations.actions.confirm'),
                     handler: () => {
                         modalStore.close();
                         store.clearActiveSnippet();

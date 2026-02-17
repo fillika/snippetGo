@@ -7,7 +7,9 @@ import { importFromJson } from '../lib/importFromJSON';
 import { validateStorageData } from '../lib/validateStorageData';
 import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 import { updateStorage } from '../messages/updateStorage';
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const refInput = ref<HTMLInputElement | null>(null);
 const store = useSnippetsStore();
 const toastStore = useToastsStore();
@@ -53,15 +55,15 @@ async function handleFileSelect(event: Event) {
 <template>
     <RowWrapper>
         <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-600">Данные</span>
+            <span class="text-sm text-gray-600">{{ t('settings.dataManagement.title') }}</span>
             <div class="flex gap-1 ml-auto">
                 <button @click="onExportClick"
                     class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
-                    Экспорт
+                    {{ t("settings.dataManagement.export") }}
                 </button>
                 <button @click="onImportClick"
                     class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 cursor-pointer">
-                    Импорт
+                    {{ t("settings.dataManagement.import") }}
                 </button>
                 <input ref="refInput" type="file" accept=".json,application/json" class="hidden"
                     @change="handleFileSelect">

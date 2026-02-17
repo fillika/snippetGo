@@ -1,4 +1,4 @@
-import { Snippet, SnippetsStorage } from "@/shared/types";
+import { Langs, Snippet, SnippetsStorage } from "@/shared/types";
 
 export const SNIPPETS_STORAGE_KEY = "snippets";
 
@@ -39,13 +39,7 @@ export async function getStorageFromSync(): Promise<SnippetsStorage> {
 };
 
 export async function saveSnippet(data: Snippet): Promise<SnippetsStorage> {
-    let storage: SnippetsStorage;
-    try {
-        storage = (await getStorageFromLocal()) || createDefaultStorage();
-    } catch (error) {
-        console.error("Failed to get local storage. Using default.", error);
-        storage = createDefaultStorage();
-    }
+    const storage = await getStorage();
 
     const id = crypto.randomUUID();
     storage.data[id] = data;
@@ -57,13 +51,7 @@ export async function saveSnippet(data: Snippet): Promise<SnippetsStorage> {
 }
 
 export async function deleteSnippet(id: string) {
-    let storage: SnippetsStorage;
-    try {
-        storage = (await getStorageFromLocal()) || createDefaultStorage();
-    } catch (error) {
-        console.error("Failed to get local storage. Using default.", error);
-        storage = createDefaultStorage();
-    }
+    const storage = await getStorage();
 
     delete storage.data[id];
     const idx = storage.order.findIndex(orderId => orderId === id);
@@ -75,19 +63,19 @@ export async function deleteSnippet(id: string) {
 }
 
 export async function updateSnippet(id: string, data: Snippet): Promise<SnippetsStorage> {
-    let storage: SnippetsStorage;
-    try {
-        storage = (await getStorageFromLocal()) || createDefaultStorage();
-    } catch (error) {
-        console.error("Failed to get local storage. Using default.", error);
-        storage = createDefaultStorage();
-    }
+    const storage = await getStorage();
 
     if (!storage.data[id]) {
         throw new Error("Snippet with id " + id + " does not exist");
     }
 
     storage.data[id] = data;
+    return await updateStorage(storage);
+}
+
+export async function setLanguage(lang: Langs): Promise<SnippetsStorage> {
+    const storage = await getStorage();
+    storage.lang = lang;
     return await updateStorage(storage);
 }
 
@@ -122,6 +110,7 @@ export function createDefaultStorage(): SnippetsStorage {
             lastSyncAt: 0,
             lastUpdAt: 0,
         },
+        lang: "ru",
     };
 }
 
@@ -135,5 +124,15 @@ export async function updateStorage(storage: SnippetsStorage) {
         // todo: failed??? No internet? Retry?
     }
     await saveStorageToLocal(storage);
+    return storage;
+}
+
+async function getStorage() {
+    let storage: SnippetsStorage;
+    try {
+        storage = (await getStorageFromLocal()) || createDefaultStorage();
+    } catch (error) {
+        storage = createDefaultStorage();
+    }
     return storage;
 }

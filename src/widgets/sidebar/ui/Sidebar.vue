@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ActiveSection } from '@shared/types';
 import SidebarButton from './SidebarButton.vue';
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 interface Props {
     activeSection: ActiveSection
@@ -18,7 +21,7 @@ function setActive(section: Props["activeSection"]) {
 <template>
     <aside class="w-[56px] bg-gray-900 text-white flex flex-col justify-between">
         <div class="flex flex-col items-center gap-2 py-2">
-            <SidebarButton :active-section="activeSection" :is-active="activeSection === 'snippets'"
+            <SidebarButton :title="t('sidebar.snippets')" :active-section="activeSection" :is-active="activeSection === 'snippets'"
                 @update:click="setActive('snippets')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -27,7 +30,7 @@ function setActive(section: Props["activeSection"]) {
                 </svg>
             </SidebarButton>
 
-            <SidebarButton :active-section="activeSection" :is-active="activeSection === 'about'"
+            <SidebarButton :title="t('sidebar.about')" :active-section="activeSection" :is-active="activeSection === 'about'"
                 @update:click="setActive('about')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -38,7 +41,7 @@ function setActive(section: Props["activeSection"]) {
         </div>
 
         <div class="flex justify-center py-2 border-t border-gray-700">
-            <SidebarButton :active-section="activeSection" :is-active="activeSection === 'settings'"
+            <SidebarButton :title="t('sidebar.settings')" :active-section="activeSection" :is-active="activeSection === 'settings'"
                 @update:click="setActive('settings')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">

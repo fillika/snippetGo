@@ -14,5 +14,8 @@ export type SnippetsStorage = {
     meta: {
         lastSyncAt: number;
         lastUpdAt: number;
-    }
-}
+    },
+    lang: Langs;
+};
+
+export type Langs = "en" | "ru";

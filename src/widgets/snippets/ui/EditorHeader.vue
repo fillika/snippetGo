@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { useSnippetsStore } from '../model/snippetsStore';
 import { useModalStore } from '@/shared/ui/modal/modal.store';
 import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const store = useSnippetsStore();
 const modalStore = useModalStore();
@@ -18,17 +20,20 @@ function deleteSnippet() {
     if (store.activeSnippet) {
         const id = store.activeSnippet.id;
         const currentSnippet = store.storage.data[id];
+
         modalStore.open({
-            title: "Подтвердите удаление",
-            message: `Вы уверены, что хотите удалить сниппет "${currentSnippet.name}"?`,
+            title: t('confirmations.deleteSnippet.title'),
+            message: t('confirmations.deleteSnippet.message', {
+                name: currentSnippet.name
+            }),
             actions: [
                 {
-                    label: "Отмена",
+                    label: t('confirmations.actions.cancel'),
                     handler: () => modalStore.close(),
                     variant: "secondary",
                 },
                 {
-                    label: "Удалить",
+                    label: t('confirmations.actions.confirm'),
                     handler: async () => {
                         if (!store.activeSnippet) return;
 
@@ -52,12 +57,10 @@ function deleteSnippet() {
         <span class="bg-gray-200 text-gray-800 w-7 h-7 rounded flex items-center justify-center">/</span>
         <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isSnippetValid }"
             class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
-            id="snippetName"
-            name="snippet name"
-            type="text" placeholder="Snippet name" />
+            id="snippetName" name="snippet name" type="text" :placeholder="t('snippets.input.placeholder')" />
         <button v-if="store.activeSnippet && !store.isCreatingNew" @click="deleteSnippet"
             class="bg-red-500 hover:bg-red-600 text-white rounded p-1.5 cursor-pointer transition-colors h-7 w-7 flex items-center justify-center"
-            title="Delete snippet">
+            :title="t('snippets.deleteBtn.title')">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd"
                     d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"

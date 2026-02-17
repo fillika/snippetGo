@@ -3,6 +3,7 @@ import { resolve } from "path";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 
 export default defineConfig({
     resolve: {
@@ -39,6 +40,9 @@ export default defineConfig({
             ]
         }),
         vue(),
+        VueI18nPlugin({
+            jitCompilation: true,
+        }),
         tailwindcss(),
     ]
 });

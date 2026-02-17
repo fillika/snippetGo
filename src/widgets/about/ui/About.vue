@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const version = computed(() => {
     const manifest = chrome.runtime.getManifest();
@@ -10,56 +12,58 @@ const version = computed(() => {
 <template>
     <div class="p-6 max-w-2xl mx-auto space-y-6 overflow-y-auto h-full">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">О расширении</h1>
-            <p class="text-sm text-gray-500 mt-1">Версия {{ version }}</p>
+            <h1 class="text-2xl font-bold text-gray-900">{{ t('about.title') }}</h1>
+            <p class="text-sm text-gray-500 mt-1">{{ t('about.version') }} {{ version }}</p>
         </div>
 
         <section class="space-y-3">
             <p class="text-gray-700">
-                Бесплатное расширение без рекламы.
-                Все данные хранятся локально в вашем браузере. Если включена синхронизация Chrome, настройки могут
-                синхронизироваться между устройствами через ваш Google-аккаунт.
+                {{ t('about.description.free') }}
+                {{ t('about.description.storage') }}
             </p>
 
             <p class="text-gray-700">
-                Максимальный размер хранилища — <span class="font-medium">100 КБ</span>.
-                Текущее использование можно отследить в настройках.
+                {{ t('about.description.limit') }}
+                <span class="font-medium">{{ t('about.description.limitValue') }}</span>.
+                {{ t('about.description.trackUsage') }}
             </p>
         </section>
 
         <section class="space-y-2">
-            <h2 class="text-lg font-semibold text-gray-900">Как использовать</h2>
+            <h2 class="text-lg font-semibold text-gray-900">{{ t('about.howToUse.title') }}</h2>
 
             <p class="text-gray-700">
-                Нажмите <span
-                    class="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-800 rounded text-sm">+</span>
-                на вкладке "Сниппеты" и создайте новый сниппет.
+                {{ t('about.howToUse.create') }}
+                <span class="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-800 rounded text-sm">+</span>
+                {{ t('about.howToUse.createOnTab') }}
+            </p>
+
             <div class="bg-gray-50 p-3 rounded-md text-sm text-gray-600">
-                Команда (триггер) должна быть уникальной и не содержать символ /
+                {{ t('about.howToUse.commandNote') }}
             </div>
-            </p>
 
             <p class="text-gray-700">
-                При вводе команды, начинающейся с <span class="font-mono text-sm bg-gray-100 px-1">/</span>,
-                она автоматически заменится на содержимое сниппета.
+                {{ t('about.howToUse.trigger') }}
+                <span class="font-mono text-sm bg-gray-100 px-1">/</span>,
+                {{ t('about.howToUse.triggerReplace') }}
             </p>
 
             <div class="bg-gray-50 p-3 rounded-md text-sm text-gray-600">
-                <span class="font-medium">Пример:</span> создайте сниппет с командой
-                <span class="font-mono">ext</span> и при вводе
-                <span class="font-mono">/ext</span> текст заменится на ваш шаблон.
+                <span class="font-medium">{{ t('about.howToUse.example.label') }}</span>
+                {{ t('about.howToUse.example.text') }}
+                <span class="font-mono">ext</span>
+                {{ t('about.howToUse.example.and') }}
+                <span class="font-mono">/ext</span>
+                {{ t('about.howToUse.example.replace') }}
             </div>
         </section>
 
         <section class="space-y-2">
-            <h2 class="text-lg font-semibold text-gray-900">Ваши данные</h2>
+            <h2 class="text-lg font-semibold text-gray-900">{{ t('about.data.title') }}</h2>
 
             <p class="text-gray-700">
-                В настройках доступен экспорт/импорт всех сниппетов в JSON.
-                Сохраняйте резервные копии локально на своем устройстве.
+                {{ t('about.data.description') }}
             </p>
         </section>
     </div>
 </template>
-
-<style scoped></style>

@@ -8,6 +8,9 @@ import { useSnippetsStore } from "@/widgets/snippets/model/snippetsStore";
 import ModalRoot from "@/shared/ui/modal/ModalRoot.vue";
 import ToastsRoot from "@/shared/ui/toasts/ToastsRoot.vue";
 import { useToastsStore } from "@/shared/ui/toasts/toasts.store";
+import { useI18n } from 'vue-i18n'
+
+const { locale } = useI18n()
 
 const store = useSnippetsStore();
 const activeSection = ref<ActiveSection>("snippets");
@@ -29,6 +32,7 @@ onMounted(() => {
         }
         if (response && response.success) {
             store.setStorage(response.payload);
+            locale.value = response.payload.lang || 'ru';
         } else {
             toastStore.add({
                 message: "Failed to get storage:" + response.error,

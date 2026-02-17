@@ -1,10 +1,10 @@
 import {
     getStorageFromLocal, initializeStorage, saveSnippet,
-    deleteSnippet, updateSnippet, updateStorage,
+    deleteSnippet, updateSnippet, updateStorage, setLanguage,
 } from "@/shared/lib/storage/snippets.storage";
 import { MessageType } from "@/shared/types/messages";
 import { broadcastStorageUpdated } from "./utils";
-import { Snippet, SnippetsStorage } from "@/shared/types";
+import { Langs, Snippet, SnippetsStorage } from "@/shared/types";
 
 chrome.runtime.onInstalled.addListener(() => {
     init();
@@ -91,6 +91,22 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 });
             break;
         }
+        case MessageType.CHANGE_LANGUAGE: {
+            const newLang = message.payload as Langs;
+            setLanguage(newLang)
+                .then(async (storage) => {
+                    sendResponse({ success: true });
+                    await broadcastStorageUpdated(storage);
+                })
+                .catch(error => {
+                    sendResponse({
+                        success: false,
+                        error: error.message || "Failed to change language",
+                    })
+                });
+            break;
+        }
+
     }
     return true;
 });
