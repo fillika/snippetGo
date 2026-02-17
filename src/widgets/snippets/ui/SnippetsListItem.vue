@@ -14,7 +14,8 @@ function onClick() {
 </script>
 
 <template>
-    <li @click="onClick" class="px-2 py-1 rounded hover:bg-gray-200 cursor-pointer" :class="isActive && 'bg-gray-300'">
+    <li @click="onClick" :title="text" class="px-2 py-1 rounded hover:bg-gray-200 cursor-pointer truncate"
+        :class="isActive && 'bg-gray-300'">
         {{ text }}
     </li>
 </template>
