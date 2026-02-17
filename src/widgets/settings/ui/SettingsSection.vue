@@ -1,19 +1,10 @@
 <script setup lang="ts">
+import Progress from './Progress.vue';
 import RowWrapper from './RowWrapper.vue';
-
-const value = 5.46;
 </script>
 
 <template>
-    <RowWrapper>
-        <span class="text-xs text-gray-600/59">Использовано:</span>
-        <div class="flex items-center gap-2">
-            <progress
-                class="w-full h-2 rounded-full [&::-webkit-progress-bar]:bg-gray-200 [&::-webkit-progress-value]:bg-blue-500 [&::-moz-progress-bar]:bg-blue-500"
-                :value="value" max="100" />
-            <span class="text-sm text-gray-600 min-w-[45px] text-right">{{ value }}%</span>
-        </div>
-    </RowWrapper>
+    <Progress />
     <RowWrapper>
         <div class="flex items-center content-between">
             <span class="text-sm text-gray-600">Язык</span>
