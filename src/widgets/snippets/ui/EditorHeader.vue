@@ -23,9 +23,7 @@ function deleteSnippet() {
 
         modalStore.open({
             title: t('confirmations.deleteSnippet.title'),
-            message: t('confirmations.deleteSnippet.message', {
-                name: currentSnippet.name
-            }),
+            message: t('confirmations.deleteSnippet.message') + ` "${currentSnippet.name}"?`,
             actions: [
                 {
                     label: t('confirmations.actions.cancel'),

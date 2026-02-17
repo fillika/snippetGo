@@ -88,7 +88,7 @@
         },
         "deleteSnippet": {
             "title": "Confirm deletion",
-            "message": "Are you sure you want to delete snippet \"{name}\"?"
+            "message": "Are you sure you want to delete snippet"
         },
         "unsavedChanges": {
             "title": "Confirm action",
