@@ -3,7 +3,7 @@ import {
     deleteSnippet, updateSnippet, updateStorage, setLanguage,
 } from "@/shared/lib/storage/snippets.storage";
 import { MessageType } from "@/shared/types/messages";
-import { broadcastStorageUpdated } from "./utils";
+import { broadcastStorageUpdated, injectContentScriptToFrame } from "./utils";
 import { Langs, Snippet, SnippetsStorage } from "@/shared/types";
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -106,9 +106,28 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 });
             break;
         }
-
     }
     return true;
+});
+
+const injectedFrames = new Map<number, Set<number>>(); // tabId -> Set<frameId>
+
+chrome.webNavigation.onCommitted.addListener((details) => {
+    injectContentScriptToFrame({
+        tabId: details.tabId,
+        frameId: details.frameId,
+        injectedFrames,
+    });
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (changeInfo.status === 'loading') {
+        injectedFrames.delete(tabId);
+    }
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+    injectedFrames.delete(tabId);
 });
 
 async function init() {
