@@ -1,5 +1,9 @@
 import { SnippetsStorage } from "@/shared/types";
-import { getDeepActiveElement, replaceTextInContentEditable, replaceTextInInput } from "./utils";
+import {
+    getDeepActiveElement, replaceTextAndSetCursor, replaceTextInContentEditable,
+    replaceTextInInput, useTextChangeObserver,
+} from "./utils";
+import { isHTMLElement } from "@/shared/types/guards";
 
 export class ContentController {
     private storage: SnippetsStorage | null = null;
@@ -7,9 +11,24 @@ export class ContentController {
     private isRecording = false;
     private cmd = "";
     private isInitialized = false;
+    private observer: MutationObserver | null = null;
+    private lastMutatedNode: Text | null = null;
 
     constructor() {
         this.handleKeydown = this.handleKeydown.bind(this);
+    }
+
+    private startObserving(el: HTMLElement): void {
+        this.lastMutatedNode = null;
+        this.observer = useTextChangeObserver((node: Text) => {
+            this.lastMutatedNode = node;
+        });
+        this.observer.observe(el, { subtree: true, characterData: true, childList: true });
+    }
+
+    private stopObserving(): void {
+        this.observer?.disconnect();
+        this.observer = null;
     }
 
     initialize(storage: SnippetsStorage): void {
@@ -33,6 +52,12 @@ export class ContentController {
         if (!this.isRecording) {
             this.isRecording = event.key === "/";
             this.cmd = "";
+            if (this.isRecording) {
+                const activeEl = getDeepActiveElement(document);
+                if (isHTMLElement(activeEl)) {
+                    this.startObserving(activeEl);
+                }
+            }
             return;
         }
 
@@ -54,6 +79,7 @@ export class ContentController {
         if (event.key === "Escape" || event.key === "Delete") {
             this.isRecording = false;
             this.cmd = "";
+            this.stopObserving();
             return;
         }
 
@@ -75,7 +101,20 @@ export class ContentController {
                         break;
                     case "DIV": {
                         const div = activeEl as HTMLDivElement;
-                        if (div.isContentEditable) {
+                        if (!div.isContentEditable) {
+                            break;
+                        }
+
+                        if (this.lastMutatedNode) {
+                            const cmdWithSlash = `/${this.cmd}`;
+                            const content = this.lastMutatedNode.textContent ?? "";
+                            if (content.includes(cmdWithSlash)) {
+                                replaceTextAndSetCursor(this.lastMutatedNode, {
+                                    pattern: cmdWithSlash,
+                                    text: snippetContent,
+                                });
+                            }
+                        } else {
                             replaceTextInContentEditable(div, snippetContent, this.cmd);
                         }
                         break;
@@ -86,6 +125,7 @@ export class ContentController {
             }
             this.cmd = "";
             this.isRecording = false;
+            this.stopObserving();
         }
     }
 

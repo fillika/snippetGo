@@ -1,3 +1,5 @@
+import { isTextNode } from "@/shared/types/guards";
+
 export function getDeepActiveElement(doc: Document | ShadowRoot = document): Element | null {
     let active = doc.activeElement;
     while (active && (active.shadowRoot)) {
@@ -33,37 +35,76 @@ export function setCursor(node: Node, offset: number): void {
     selection.addRange(range);
 }
 
-export function replaceTextInContentEditable(el: HTMLElement, snippet: string, cmd: string): void {
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) return;
+/**
+ * Хук для наблюдения за изменениями текста в элементе.
+ * Возвращает MutationObserver, который нужно запустить через .observe()
+ * 
+ * @example
+ * const observer = useTextChangeObserver((node) => { console.log("Text changed:", node); });
+ * observer.observe(el, { subtree: true, characterData: true, childList: true });
+ */
+export function useTextChangeObserver(onChangeHandler: (node: Text) => void): MutationObserver {
+    return new MutationObserver((mutations: MutationRecord[]) => {
+        for (const mutation of mutations) {
+            const isTextChangedInExistingNode = mutation.type === "characterData" && isTextNode(mutation.target);
+            if (isTextChangedInExistingNode) {
+                onChangeHandler(mutation.target);
+                continue;
+            }
 
-    const cmdWithSlash = `/${cmd}`;
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let node: Node | null = walker.nextNode();
-    const targetNodes: Node[] = [];
-
-    while (node) {
-        const content = node.textContent ?? "";
-        if (content.includes(cmdWithSlash)) {
-            targetNodes.push(node);
+            const isTextNodeAdded = mutation.type === "childList" && mutation.addedNodes.length > 0;
+            if (isTextNodeAdded) {
+                for (const node of Array.from(mutation.addedNodes)) {
+                    if (isTextNode(node)) {
+                        onChangeHandler(node);
+                    }
+                }
+            }
         }
-        node = walker.nextNode();
-    }
+    });
+}
 
-    let targetNode: Node | null = null;
-    if (targetNodes.length === 0) {
-        return;
-    } else if (targetNodes.length === 1) {
-        targetNode = targetNodes[0];
-    } else {
-        if (!targetNode) { // Fallback
+export function replaceTextInContentEditable(
+    el: HTMLElement,
+    snippet: string,
+    cmd: string,
+): void {
+    const cmdWithSlash = `/${cmd}`;
+
+    let targetNode: Text | null = null;
+    if (!targetNode) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node: Node | null = walker.nextNode();
+        const targetNodes: Text[] = [];
+
+        while (node) {
+            const content = node.textContent ?? "";
+            if (content.includes(cmdWithSlash)) {
+                targetNodes.push(node as Text);
+            }
+            node = walker.nextNode();
+        }
+
+        if (targetNodes.length === 0) {
+            return;
+        } else if (targetNodes.length === 1) {
+            targetNode = targetNodes[0];
+        } else {
+            // Фоллбэк: последний узел
             targetNode = targetNodes[targetNodes.length - 1];
         }
     }
 
     if (!targetNode || !targetNode.textContent) return;
+    replaceTextAndSetCursor(targetNode, { pattern: cmdWithSlash, text: snippet });
+}
 
-    targetNode.textContent = targetNode.textContent.replace(cmdWithSlash, snippet);
-    const cmdIndex = targetNode.textContent.indexOf(snippet);
-    setCursor(targetNode, cmdIndex + snippet.length);
+export function replaceTextAndSetCursor(textNode: Text, { pattern, text }: { pattern: string, text: string }): void {
+    const originalText = textNode.textContent ?? "";
+    const patternPosition = originalText.lastIndexOf(pattern);
+
+    if (patternPosition === -1) return;
+
+    textNode.textContent = originalText.slice(0, patternPosition) + text + originalText.slice(patternPosition + pattern.length);
+    setCursor(textNode, patternPosition + text.length);
 }
