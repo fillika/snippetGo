@@ -70,7 +70,7 @@ export class ContentController {
                     case "TEXTAREA":
                     case "INPUT":
                         if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) {
-                            replaceTextInInput(activeEl, snippetContent, this.cmd.length + 1);
+                            replaceTextInInput(activeEl, snippetContent, this.cmd);
                         }
                         break;
                     case "DIV": {
