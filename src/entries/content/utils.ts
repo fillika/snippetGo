@@ -20,3 +20,49 @@ export function replaceTextInInput(el: HTMLInputElement | HTMLTextAreaElement, t
     const newCursorPos = cmdStart + text.length;
     el.setSelectionRange(newCursorPos, newCursorPos);
 }
+
+export function setCursor(node: Node, offset: number): void {
+    const selection = window.getSelection();
+    if (!selection) return;
+
+    const range = document.createRange();
+    range.setStart(node, offset);
+    range.setEnd(node, offset);
+    selection.removeAllRanges();
+    selection.addRange(range);
+}
+
+export function replaceTextInContentEditable(el: HTMLElement, snippet: string, cmd: string): void {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const cmdWithSlash = `/${cmd}`;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node: Node | null = walker.nextNode();
+    const targetNodes: Node[] = [];
+
+    while (node) {
+        const content = node.textContent ?? "";
+        if (content.includes(cmdWithSlash)) {
+            targetNodes.push(node);
+        }
+        node = walker.nextNode();
+    }
+
+    let targetNode: Node | null = null;
+    if (targetNodes.length === 0) {
+        return;
+    } else if (targetNodes.length === 1) {
+        targetNode = targetNodes[0];
+    } else {
+        if (!targetNode) { // Fallback
+            targetNode = targetNodes[targetNodes.length - 1];
+        }
+    }
+
+    if (!targetNode || !targetNode.textContent) return;
+
+    targetNode.textContent = targetNode.textContent.replace(cmdWithSlash, snippet);
+    const cmdIndex = targetNode.textContent.indexOf(snippet);
+    setCursor(targetNode, cmdIndex + snippet.length);
+}

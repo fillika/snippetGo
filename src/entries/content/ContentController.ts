@@ -1,5 +1,5 @@
 import { SnippetsStorage } from "@/shared/types";
-import { getDeepActiveElement, replaceTextInInput } from "./utils";
+import { getDeepActiveElement, replaceTextInContentEditable, replaceTextInInput } from "./utils";
 
 export class ContentController {
     private storage: SnippetsStorage | null = null;
@@ -73,8 +73,16 @@ export class ContentController {
                             replaceTextInInput(activeEl, snippetContent, this.cmd.length + 1);
                         }
                         break;
+                    case "DIV": {
+                        const div = activeEl as HTMLDivElement;
+                        if (div.isContentEditable) {
+                            console.debug("Inserting snippet into contenteditable div:", div);
+                            replaceTextInContentEditable(div, snippetContent, this.cmd);
+                        }
+                        break;
+                    }
                     default:
-                        activeEl.textContent += snippetContent;
+                        console.warn("Unsupported element for snippet insertion:", activeEl);
                 }
             }
             this.cmd = "";
