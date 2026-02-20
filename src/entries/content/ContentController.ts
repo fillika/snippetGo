@@ -76,7 +76,6 @@ export class ContentController {
                     case "DIV": {
                         const div = activeEl as HTMLDivElement;
                         if (div.isContentEditable) {
-                            console.debug("Inserting snippet into contenteditable div:", div);
                             replaceTextInContentEditable(div, snippetContent, this.cmd);
                         }
                         break;
