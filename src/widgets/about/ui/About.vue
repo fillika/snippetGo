@@ -10,7 +10,7 @@ const version = computed(() => {
 </script>
 
 <template>
-    <div class="p-6 max-w-2xl mx-auto space-y-6 overflow-y-auto h-full">
+    <div class="p-3 max-w-2xl mx-auto space-y-6 overflow-y-auto h-full">
         <div>
             <h1 class="text-2xl font-bold text-gray-900">{{ t('about.title') }}</h1>
             <p class="text-sm text-gray-500 mt-1">{{ t('about.version') }} {{ version }}</p>

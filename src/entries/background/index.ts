@@ -25,10 +25,10 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
         }
         case MessageType.SAVE_SNIPPET: {
             const snippet = message.payload;
-            if (!snippet || !snippet.key || !snippet.content) {
+            if (!snippet || !snippet.key) {
                 sendResponse({
                     success: false,
-                    error: "Invalid snippet data",
+                    error: "Invalid snippet data", // todo translate
                 });
                 return;
             }
@@ -41,7 +41,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 .catch((error) => {
                     sendResponse({
                         success: false,
-                        error: error.message || "Failed to save snippet",
+                        error: error.message || "Failed to save snippet", // todo: translate
                     });
                 });
             break;
