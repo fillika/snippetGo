@@ -11,6 +11,9 @@
         "deleteBtn": {
             "title": "Удалить сниппет"
         },
+        "backBtn": {
+            "title": "Назад к списку"
+        },
         "editor": {
             "save": "Сохранить",
             "cancel": "Отмена",

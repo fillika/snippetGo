@@ -11,6 +11,9 @@
         "deleteBtn": {
             "title": "Delete snippet"
         },
+        "backBtn": {
+            "title": "Back to list"
+        },
         "editor": {
             "save": "Save",
             "cancel": "Cancel",

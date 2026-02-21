@@ -48,23 +48,40 @@ function deleteSnippet() {
         });
     }
 }
+
+function goBack() {
+    store.clearActiveSnippet();
+}
 </script>
 
 <template>
-    <div class="flex items-center gap-1 mb-2">
-        <span class="bg-gray-200 text-gray-800 w-7 h-7 rounded flex items-center justify-center">/</span>
-        <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isSnippetValid }"
-            class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
-            id="snippetName" name="snippet name" type="text" :placeholder="t('snippets.input.placeholder')" />
-        <button v-if="store.activeSnippet && !store.isCreatingNew" @click="deleteSnippet"
-            class="bg-red-500 hover:bg-red-600 text-white rounded p-1.5 cursor-pointer transition-colors h-7 w-7 flex items-center justify-center"
-            :title="t('snippets.deleteBtn.title')">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd"
-                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                    clip-rule="evenodd" />
-            </svg>
-        </button>
+    <div class="mb-2">
+        <div class="flex items-center justify-between mb-1">
+            <button @click="goBack"
+                class="bg-gray-200 hover:bg-gray-300 text-gray-800 w-7 h-7 rounded flex items-center justify-center transition-colors cursor-pointer"
+                :title="t('snippets.backBtn.title')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                        clip-rule="evenodd" />
+                </svg>
+            </button>
+            <button v-if="store.activeSnippet && !store.isCreatingNew" @click="deleteSnippet"
+                class="bg-red-500 hover:bg-red-600 text-white rounded p-1.5 cursor-pointer transition-colors h-7 w-7 flex items-center justify-center"
+                :title="t('snippets.deleteBtn.title')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                        clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+        <div class="flex items-center gap-1">
+            <span class="bg-gray-200 text-gray-800 w-7 h-7 rounded flex items-center justify-center">/</span>
+            <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isSnippetValid }"
+                class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
+                id="snippetName" name="snippet name" type="text" :placeholder="t('snippets.input.placeholder')" />
+        </div>
     </div>
 </template>
 

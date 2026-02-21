@@ -41,10 +41,14 @@ function createNewSnippet() {
 </script>
 
 <template>
-    <aside class="w-30 bg-gray-100 h-full flex flex-col overflow-y-auto">
+    <aside class="w-full bg-gray-100 flex flex-col overflow-y-auto">
         <button @click="createNewSnippet" :disabled="store.isCreatingNew"
-            class="bg-blue-500 hover:bg-blue-600 text-white rounded cursor-pointer m-1 disabled:opacity-50 disabled:cursor-not-allowed">
-            <span class="text-lg font-medium">+</span>
+            class="bg-blue-500 hover:bg-blue-600 text-white rounded cursor-pointer m-1 disabled:opacity-50 disabled:cursor-not-allowed h-7 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                    clip-rule="evenodd" />
+            </svg>
         </button>
         <ul class="flex flex-col gap-1 p-1">
             <SnippetsListItem v-if="store.isCreatingNew && store.activeSnippet" :is-active="store.isCreatingNew"
