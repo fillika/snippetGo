@@ -49,13 +49,17 @@ function validateData(data: unknown): boolean {
         }
 
         const s = snippet as any;
-        if (typeof s.content !== 'string' || typeof s.name !== 'string') {
+        if (typeof s.content !== 'string' || typeof s.key !== 'string') {
             return false;
         }
 
-        const allowedKeys = ['content', 'name'];
+        if (s.name !== undefined && typeof s.name !== 'string') {
+            return false;
+        }
+
+        const allowedKeys = ['content', 'key', 'name'];
         const actualKeys = Object.keys(s);
-        if (actualKeys.length !== 2 || !actualKeys.every(key => allowedKeys.includes(key))) {
+        if (actualKeys.length < 2 || actualKeys.length > 3 || !actualKeys.every(key => allowedKeys.includes(key))) {
             return false;
         }
     }

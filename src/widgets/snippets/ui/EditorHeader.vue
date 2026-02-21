@@ -11,9 +11,14 @@ const modalStore = useModalStore();
 const toastStore = useToastsStore();
 const isSnippetValid = computed(() => store.isSnippetValid());
 
-function onInput(event: Event) {
+function onInputName(event: Event) {
     const target = event.target as HTMLInputElement;
-    store.editActiveSnippet({ name: target.value.trim() });
+    store.editActiveSnippet({ name: target.value });
+}
+
+function onInputKey(event: Event) {
+    const target = event.target as HTMLInputElement;
+    store.editActiveSnippet({ key: target.value.trim() });
 }
 
 function deleteSnippet() {
@@ -23,7 +28,7 @@ function deleteSnippet() {
 
         modalStore.open({
             title: t('confirmations.deleteSnippet.title'),
-            message: t('confirmations.deleteSnippet.message') + ` "${currentSnippet.name}"?`,
+            message: t('confirmations.deleteSnippet.message') + ` "${currentSnippet.key}"?`,
             actions: [
                 {
                     label: t('confirmations.actions.cancel'),
@@ -76,11 +81,16 @@ function goBack() {
                 </svg>
             </button>
         </div>
+        <div class="flex items-center gap-1 mb-1">
+            <input @input="onInputName" :value="store.activeSnippet?.name"
+                class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
+                id="snippetName" type="text" :placeholder="t('snippets.input.name.placeholder')" />
+        </div>
         <div class="flex items-center gap-1">
             <span class="bg-gray-200 text-gray-800 w-7 h-7 rounded flex items-center justify-center">/</span>
-            <input @input="onInput" :value="store.activeSnippet?.name" :class="{ 'border-red-500': !isSnippetValid }"
+            <input @input="onInputKey" :value="store.activeSnippet?.key" :class="{ 'border-red-500': !isSnippetValid }"
                 class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
-                id="snippetName" name="snippet name" type="text" :placeholder="t('snippets.input.placeholder')" />
+                id="snippetKey" type="text" :placeholder="t('snippets.input.key.placeholder')" />
         </div>
     </div>
 </template>

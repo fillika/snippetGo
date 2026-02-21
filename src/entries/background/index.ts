@@ -25,7 +25,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
         }
         case MessageType.SAVE_SNIPPET: {
             const snippet = message.payload;
-            if (!snippet || !snippet.name || !snippet.content) {
+            if (!snippet || !snippet.key || !snippet.content) {
                 sendResponse({
                     success: false,
                     error: "Invalid snippet data",

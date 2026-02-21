@@ -40,7 +40,7 @@ export class ContentController {
         this.storage = newStorage;
         this.cmdMap = {};
         for (const snippet of Object.values(this.storage.data)) {
-            this.cmdMap[snippet.name] = snippet.content;
+            this.cmdMap[snippet.key] = snippet.content;
         }
     }
 
@@ -129,7 +129,7 @@ export class ContentController {
         }
     }
 
-    private getSnippetContent(cmdName: string): string | undefined {
-        return this.cmdMap[cmdName];
+    private getSnippetContent(cmdKey: string): string | undefined {
+        return this.cmdMap[cmdKey];
     }
 }

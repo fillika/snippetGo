@@ -6,7 +6,12 @@
     },
     "snippets": {
         "input": {
-            "placeholder": "Enter snippet command (without /)"
+            "name": {
+                "placeholder": "Snippet name (optional)"
+            },
+            "key": {
+                "placeholder": "Enter snippet command (without /)"
+            }
         },
         "deleteBtn": {
             "title": "Delete snippet"
@@ -68,7 +73,7 @@
     },
     "notifications": {
         "errors": {
-            "nameNotUnique": "Snippet name must be unique and not empty",
+            "keyNotUnique": "Snippet key must be unique and not empty",
             "wrongMethod": "Wrong method for editing snippet",
             "noActiveSnippet": "No active snippet to update",
             "saveFailed": "Error saving snippet",

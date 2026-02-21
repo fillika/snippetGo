@@ -1,6 +1,7 @@
 export type ActiveSection = "snippets" | "about" | "settings";
 
 export type Snippet = {
+    key: string;
     name: string;
     content: string;
 };

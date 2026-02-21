@@ -51,11 +51,9 @@ function createNewSnippet() {
             </svg>
         </button>
         <ul class="flex flex-col gap-1 p-1">
-            <SnippetsListItem v-if="store.isCreatingNew && store.activeSnippet" :is-active="store.isCreatingNew"
-                :text="store.activeSnippet?.name || '<blank>'" />
-
             <SnippetsListItem v-for="id in store.storage.order" :key="id" :is-active="store.activeSnippet?.id === id"
-                :text="store.storage.data[id].name" @update:select="handleSnippetClick(id)" />
+                :name="store.storage.data[id].name || ''" :key-prop="store.storage.data[id].key"
+                @update:select="handleSnippetClick(id)" />
         </ul>
     </aside>
 </template>

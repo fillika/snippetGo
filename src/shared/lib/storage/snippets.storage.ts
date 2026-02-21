@@ -32,7 +32,10 @@ export async function getStorageFromSync(): Promise<SnippetsStorage> {
                 reject(chrome.runtime.lastError);
                 return;
             }
-            const data = result[SNIPPETS_STORAGE_KEY] as SnippetsStorage | undefined;
+            let data = result[SNIPPETS_STORAGE_KEY] as SnippetsStorage | undefined;
+            if (data) {
+                data = migrateStorage(data);
+            }
             resolve(data || createDefaultStorage());
         });
     });
@@ -97,8 +100,21 @@ export async function saveStorageToLocal(data: SnippetsStorage): Promise<void> {
 
 export async function getStorageFromLocal(): Promise<SnippetsStorage | undefined> {
     const local = await chrome.storage.local.get([SNIPPETS_STORAGE_KEY]);
-    const localData = local[SNIPPETS_STORAGE_KEY] as SnippetsStorage | undefined;
+    let localData = local[SNIPPETS_STORAGE_KEY] as SnippetsStorage | undefined;
+    if (localData) {
+        localData = migrateStorage(localData);
+    }
     return localData;
+}
+
+function migrateStorage(storage: SnippetsStorage): SnippetsStorage {
+    for (const id of Object.keys(storage.data)) {
+        const snippet = storage.data[id];
+        if (snippet.name === undefined) {
+            storage.data[id] = { ...snippet, name: "" };
+        }
+    }
+    return storage;
 }
 
 export function createDefaultStorage(): SnippetsStorage {

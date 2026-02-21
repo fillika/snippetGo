@@ -22,7 +22,8 @@ export const useSnippetsStore = defineStore("snippets", {
             this.isCreatingNew = true;
             this.activeSnippet = {
                 id: crypto.randomUUID(),
-                name: "new_cmd",
+                key: "new_cmd",
+                name: "",
                 content: "",
             };
         },
@@ -39,10 +40,10 @@ export const useSnippetsStore = defineStore("snippets", {
             }
         },
         async saveSnippet(): Promise<{ success: boolean; message: string }> {
-            if (!this.activeSnippet || !this.isNameUnique(this.activeSnippet.name)) {
+            if (!this.activeSnippet || !this.isKeyUnique(this.activeSnippet.key)) {
                 return {
                     success: false,
-                    message: t('notifications.errors.nameNotUnique'),
+                    message: t('notifications.errors.keyNotUnique'),
                 };
             }
 
@@ -55,6 +56,7 @@ export const useSnippetsStore = defineStore("snippets", {
 
             try {
                 await saveSnippetToStorage({
+                    key: this.activeSnippet.key,
                     name: this.activeSnippet.name,
                     content: this.activeSnippet.content,
                 });
@@ -129,20 +131,20 @@ export const useSnippetsStore = defineStore("snippets", {
             if (!this.activeSnippet) {
                 return false;
             }
-            let { name, id } = this.activeSnippet;
-            if (name === "" || name.includes("/")) {
+            let { key, id } = this.activeSnippet;
+            if (key === "" || key.includes("/")) {
                 return false;
             }
             if (this.isCreatingNew) {
-                return this.isNameUnique(name);
+                return this.isKeyUnique(key);
             }
             if (!this.isEditingExisting) {
                 return true;
             }
-            if (this.isEditingExisting && name === this.storage.data[id].name) {
+            if (this.isEditingExisting && key === this.storage.data[id].key) {
                 return true;
             }
-            return this.isNameUnique(name);
+            return this.isKeyUnique(key);
         },
         canSaveChanges(): boolean {
             if (!this.activeSnippet) {
@@ -153,10 +155,10 @@ export const useSnippetsStore = defineStore("snippets", {
             }
             return this.isSnippetValid() && this.isEditingExisting;
         },
-        isNameUnique(name: string): boolean {
+        isKeyUnique(key: string): boolean {
             const snippets = Object.values(this.storage.data)
             for (const snippet of snippets) {
-                if (snippet.name === name) {
+                if (snippet.key === key) {
                     return false;
                 }
             }
@@ -166,5 +168,5 @@ export const useSnippetsStore = defineStore("snippets", {
 });
 
 function compareSnippets(snippetA: Snippet, snippetB: Snippet): boolean {
-    return snippetA.name === snippetB.name && snippetA.content === snippetB.content;
+    return snippetA.key === snippetB.key && snippetA.name === snippetB.name && snippetA.content === snippetB.content;
 };
