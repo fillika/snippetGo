@@ -1,28 +1,60 @@
 import { Langs, Snippet, SnippetsStorage } from "@/shared/types";
+import { compareStorages, mergeStorages, shouldPushToRemote, shouldPullFromRemote } from "./sync.strategy";
 
 export const SNIPPETS_STORAGE_KEY = "snippets";
+export const PENDING_SYNC_KEY = "pendingSync";
 
 export async function initializeStorage(): Promise<SnippetsStorage> {
-    try {
-        const storage = await getStorageFromSync();
-        await saveStorageToLocal(storage);
-        return storage;
-    } catch (error) {
-        console.warn("Failed to load snippets from sync storage, initializing with default storage. Error:", error);
+    const [localData, remoteData] = await Promise.all([
+        getStorageFromLocal().catch(() => null),
+        getStorageFromSync().catch(() => null),
+    ]);
+
+    if (!localData && !remoteData) {
+        const defaultStorage = createDefaultStorage();
+        await saveStorageToLocal(defaultStorage);
+        return defaultStorage;
     }
 
-    try {
-        const localData = await getStorageFromLocal();
-        if (localData) {
-            return localData;
+    if (!localData && remoteData) {
+        await saveStorageToLocal(remoteData);
+        return remoteData;
+    }
+
+    if (localData && !remoteData) {
+        const pendingSync = await getPendingSyncFlag();
+        if (pendingSync) {
+            console.log("[Storage] Pending sync detected, will retry on next save");
         }
-    } catch (error) {
-        console.warn("Local storage is unavailable", error);
+        return localData;
     }
 
-    const defaultStorage = createDefaultStorage();
-    await saveStorageToLocal(defaultStorage);
-    return defaultStorage;
+    const comparison = compareStorages(localData!, remoteData!);
+
+    if (shouldPullFromRemote(localData!, remoteData!)) {
+        console.log("[Storage] Pulling from cloud (remote is newer)");
+        await saveStorageToLocal(remoteData!);
+        if (comparison.hasLocalChanges) {
+            await setPendingSyncFlag(true);
+        }
+        return remoteData!;
+    }
+
+    if (shouldPushToRemote(localData!)) {
+        console.log("[Storage] Local has changes, will sync when online");
+        await setPendingSyncFlag(true);
+        return localData!;
+    }
+
+    if (comparison.hasConflict) {
+        console.log("[Storage] Conflict detected, merging with local priority");
+        const { merged } = mergeStorages(localData!, remoteData!);
+        await saveStorageToLocal(merged);
+        await setPendingSyncFlag(true);
+        return merged;
+    }
+
+    return localData!;
 }
 
 export async function getStorageFromSync(): Promise<SnippetsStorage> {
@@ -85,13 +117,51 @@ export async function setLanguage(lang: Langs): Promise<SnippetsStorage> {
 export async function updateSyncStorage(data: SnippetsStorage): Promise<boolean> {
     try {
         await chrome.storage.sync.set({ [SNIPPETS_STORAGE_KEY]: data });
-        await chrome.storage.local.set({ pendingSync: false });
+        setPendingSyncFlag(false);
         return true;
     } catch (error) {
         console.error("Failed to update sync storage. Error:", error);
-        await chrome.storage.local.set({ pendingSync: true });
+        setPendingSyncFlag(true);
         return false;
     }
+}
+
+export async function retryPendingSync(): Promise<{ success: boolean; reason?: string }> {
+    const pendingSync = await getPendingSyncFlag();
+    if (!pendingSync) {
+        return { success: true, reason: "No pending sync" };
+    }
+
+    const localData = await getStorageFromLocal();
+    if (!localData) {
+        return { success: false, reason: "No local data" };
+    }
+
+    if (!shouldPushToRemote(localData)) {
+        await setPendingSyncFlag(false);
+        return { success: true, reason: "No changes to sync" };
+    }
+
+    const isSuccess = await updateSyncStorage(localData);
+    if (isSuccess) {
+        localData.meta.lastSyncAt = Date.now();
+        await saveStorageToLocal(localData);
+        return { success: true };
+    }
+
+    return { success: false, reason: "Sync still failing (offline or quota exceeded)" };
+}
+
+async function getPendingSyncFlag(): Promise<boolean> {
+    return new Promise((resolve) => {
+        chrome.storage.local.get([PENDING_SYNC_KEY], (result) => {
+            resolve(result[PENDING_SYNC_KEY] === true);
+        });
+    });
+}
+
+async function setPendingSyncFlag(value: boolean): Promise<void> {
+    await chrome.storage.local.set({ [PENDING_SYNC_KEY]: value });
 }
 
 export async function saveStorageToLocal(data: SnippetsStorage): Promise<void> {
@@ -131,14 +201,17 @@ export function createDefaultStorage(): SnippetsStorage {
 }
 
 export async function updateStorage(storage: SnippetsStorage) {
+    const date = Date.now();
+    storage.meta.lastUpdAt = date;
+
     const isSuccess = await updateSyncStorage(storage);
     if (isSuccess) {
-        const date = Date.now();
-        storage.meta.lastUpdAt = date;
         storage.meta.lastSyncAt = date;
+        await setPendingSyncFlag(false);
     } else {
-        // todo: failed??? No internet? Retry?
+        console.warn("[Storage] Sync failed, data saved locally with pendingSync=true");
     }
+
     await saveStorageToLocal(storage);
     return storage;
 }

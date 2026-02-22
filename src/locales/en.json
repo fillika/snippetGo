@@ -70,6 +70,14 @@
             "title": "Data",
             "export": "Export",
             "import": "Import"
+        },
+        "import": {
+            "success": "Data successfully imported",
+            "error": "Error importing data"
+        },
+        "export": {
+            "success": "Data successfully exported",
+            "error": "Error exporting data"
         }
     },
     "notifications": {

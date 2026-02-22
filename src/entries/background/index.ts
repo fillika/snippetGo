@@ -1,6 +1,7 @@
 import {
     getStorageFromLocal, initializeStorage, saveSnippet,
     deleteSnippet, updateSnippet, updateStorage, setLanguage,
+    retryPendingSync,
 } from "@/shared/lib/storage/snippets.storage";
 import { MessageType } from "@/shared/types/messages";
 import { broadcastStorageUpdated, injectContentScriptToFrame } from "./utils";
@@ -10,6 +11,18 @@ chrome.runtime.onInstalled.addListener(() => {
     init();
 });
 init();
+
+chrome.runtime.onConnect.addListener((port) => {
+    if (port.name === "connection-check") {
+        port.onDisconnect.addListener(() => {
+            retryPendingSync().then((result) => {
+                if (result.success) {
+                    console.log("[Background] Sync retry completed:", result.reason || "OK");
+                }
+            });
+        });
+    }
+});
 
 chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any }, sender, sendResponse) => {
     switch (message.type) {

@@ -32,16 +32,18 @@ async function handleFileSelect(event: Event) {
             if (!isValid) {
                 throw new Error('Неверный формат данных');
             }
+            parsedStorage.meta.lastSyncAt = Date.now();
+            parsedStorage.meta.lastUpdAt = Date.now();
             await updateStorage(parsedStorage);
             toastStore.add({
                 type: 'success',
-                message: 'Данные успешно импортированы',
+                message: t('settings.import.success'),
             });
         } catch (error) {
             const errMsg = error instanceof Error ? error.message : String(error);
             toastStore.add({
                 type: 'error',
-                message: `Ошибка при импорте: ${errMsg}`,
+                message: t('settings.import.error') + ': ' + errMsg,
             });
         } finally {
             if (refInput.value) {
