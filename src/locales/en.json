@@ -55,7 +55,8 @@
         },
         "data": {
             "title": "Your Data",
-            "description": "Export/import all snippets in JSON format is available in settings. Keep backups locally on your device."
+            "description": "Export/import all snippets in JSON format is available in settings. Keep backups locally on your device.",
+            "recommendation": "I recommend regularly exporting your data and storing it locally."
         }
     },
     "settings": {
