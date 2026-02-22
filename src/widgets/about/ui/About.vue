@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { getVersion } from '@/shared/lib/storage/version';
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const version = computed(() => {
-    const manifest = chrome.runtime.getManifest();
-    return manifest.version;
-});
+const version = getVersion();
 </script>
 
 <template>

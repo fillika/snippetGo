@@ -1,5 +1,6 @@
 import { Langs, Snippet, SnippetsStorage } from "@/shared/types";
 import { compareStorages, mergeStorages, shouldPushToRemote, shouldPullFromRemote } from "./sync.strategy";
+import { getVersion, parseVersion } from "./version";
 
 export const SNIPPETS_STORAGE_KEY = "snippets";
 export const PENDING_SYNC_KEY = "pendingSync";
@@ -178,18 +179,23 @@ export async function getStorageFromLocal(): Promise<SnippetsStorage | undefined
 }
 
 function migrateStorage(storage: SnippetsStorage): SnippetsStorage {
-    for (const id of Object.keys(storage.data)) {
-        const snippet = storage.data[id];
-        if (snippet.name === undefined) {
-            storage.data[id] = { ...snippet, name: "" };
+    const storageVer = parseVersion(storage.ver);
+    
+    if (storageVer < 40) {
+        for (const id of Object.keys(storage.data)) {
+            const snippet = storage.data[id];
+            if (snippet.name === undefined) {
+                storage.data[id] = { ...snippet, name: "" };
+            }
         }
     }
+    storage.ver = getVersion();
     return storage;
 }
 
 export function createDefaultStorage(): SnippetsStorage {
     return {
-        ver: 1,
+        ver: getVersion(),
         order: [],
         data: {},
         meta: {

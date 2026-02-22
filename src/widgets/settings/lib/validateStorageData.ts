@@ -13,7 +13,7 @@ export function validateStorageData(unknownStorageData: unknown): unknownStorage
         return false;
     }
     const ver = (unknownStorageData as any).ver;
-    if (typeof ver !== 'number') {
+    if (typeof ver !== 'string') {
         return false;
     }
     const isDataValid = validateData((unknownStorageData as any).data);

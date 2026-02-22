@@ -1,4 +1,5 @@
 import { SnippetsStorage, Snippet } from "@/shared/types";
+import { getVersion } from "./version";
 
 export enum SyncStrategy {
     LAST_WRITE_WINS = "last_write_wins",
@@ -103,6 +104,7 @@ export function mergeStorages(
         ...local,
         data: mergedData,
         order: Object.keys(mergedData),
+        ver: getVersion(),
         meta: {
             lastSyncAt: Date.now(),
             lastUpdAt: Date.now(),

@@ -9,7 +9,7 @@ export type Snippet = {
 export type SnippetMap = Record<string, Snippet>;
 
 export type SnippetsStorage = {
-    ver: number;
+    ver: string;
     order: string[];
     data: SnippetMap;
     meta: {

@@ -5,7 +5,6 @@ import { defineStore } from "pinia";
 import { deleteSnippet } from "../messages/deleteSnippet";
 import { updateSnippetInStorage } from "../messages/updateSnippet";
 import i18n from "@/entries/popup/i18n";
-import { computed } from "vue";
 
 type ActiveSnippet = (Snippet & { id: string }) | null;
 

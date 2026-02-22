@@ -8,6 +8,7 @@ import { validateStorageData } from '../lib/validateStorageData';
 import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 import { updateStorage } from '../messages/updateStorage';
 import { useI18n } from 'vue-i18n'
+import { getVersion } from '@/shared/lib/storage/version';
 
 const { t } = useI18n()
 const refInput = ref<HTMLInputElement | null>(null);
@@ -32,6 +33,7 @@ async function handleFileSelect(event: Event) {
             if (!isValid) {
                 throw new Error('Неверный формат данных');
             }
+            parsedStorage.ver = getVersion();
             parsedStorage.meta.lastSyncAt = Date.now();
             parsedStorage.meta.lastUpdAt = Date.now();
             await updateStorage(parsedStorage);
