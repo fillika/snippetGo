@@ -91,7 +91,12 @@
             "changeLanguageFailed": "Error changing language",
             "getStorageFailed": "Failed to get storage",
             "invalidSnippetData": "Invalid snippet data",
-            "updateStorageFailed": "Failed to update storage"
+            "updateStorageFailed": "Failed to update storage",
+            "invalidJson": "Invalid JSON format",
+            "fileReadError": "File read error",
+            "invalidData": "Invalid data format",
+            "storageSizeExceeded": "Storage size exceeded (max 100 KB)",
+            "unknownError": "Unknown error"
         },
         "success": {
             "saved": "Successfully saved",

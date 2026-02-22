@@ -91,7 +91,12 @@
             "changeLanguageFailed": "Ошибка при смене языка",
             "getStorageFailed": "Не удалось получить хранилище",
             "invalidSnippetData": "Неверные данные сниппета",
-            "updateStorageFailed": "Не удалось обновить хранилище"
+            "updateStorageFailed": "Не удалось обновить хранилище",
+            "invalidJson": "Неверный формат JSON",
+            "fileReadError": "Ошибка чтения файла",
+            "invalidData": "Неверный формат данных",
+            "storageSizeExceeded": "Превышен размер хранилища (макс. 100 КБ)",
+            "unknownError": "Неизвестная ошибка"
         },
         "success": {
             "saved": "Успешно сохранено",

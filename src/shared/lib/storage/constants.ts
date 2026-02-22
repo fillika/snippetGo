@@ -1,0 +1,1 @@
+export const STORAGE_MAX_SIZE_BYTES = 99 * 1024;

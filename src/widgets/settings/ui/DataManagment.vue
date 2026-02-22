@@ -9,6 +9,7 @@ import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 import { updateStorage } from '../messages/updateStorage';
 import { useI18n } from 'vue-i18n'
 import { getVersion } from '@/shared/lib/storage/version';
+import { validateStorageSize } from '@/shared/lib/storage/storage.utils';
 
 const { t } = useI18n()
 const refInput = ref<HTMLInputElement | null>(null);
@@ -23,34 +24,49 @@ function onImportClick() {
     refInput.value?.click();
 }
 
+async function importStorageFromFile(file: File) {
+    const result = await importFromJson(file);
+    if (result.error) {
+        throw new Error(t(`notifications.errors.${result.error}`));
+    }
+
+    const sizeValidation = validateStorageSize(result.data);
+    if (!sizeValidation.valid) {
+        throw new Error(t('notifications.errors.storageSizeExceeded'));
+    }
+
+    const snippetStorage = result.data;
+    const isValid = validateStorageData(snippetStorage);
+    if (!isValid) {
+        throw new Error(t('notifications.errors.invalidData'));
+    }
+
+    snippetStorage.ver = getVersion();
+    snippetStorage.meta.lastSyncAt = Date.now();
+    snippetStorage.meta.lastUpdAt = Date.now();
+
+    await updateStorage(snippetStorage);
+}
+
 async function handleFileSelect(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (file) {
-        try {
-            const parsedStorage = await importFromJson(file);
-            const isValid = validateStorageData(parsedStorage);
-            if (!isValid) {
-                throw new Error('Неверный формат данных');
-            }
-            parsedStorage.ver = getVersion();
-            parsedStorage.meta.lastSyncAt = Date.now();
-            parsedStorage.meta.lastUpdAt = Date.now();
-            await updateStorage(parsedStorage);
-            toastStore.add({
-                type: 'success',
-                message: t('settings.import.success'),
-            });
-        } catch (error) {
-            const errMsg = error instanceof Error ? error.message : String(error);
-            toastStore.add({
-                type: 'error',
-                message: t('settings.import.error') + ': ' + errMsg,
-            });
-        } finally {
-            if (refInput.value) {
-                refInput.value.value = '';
-            }
+    if (!file) return;
+
+    try {
+        await importStorageFromFile(file);
+        toastStore.add({
+            type: 'success',
+            message: t('settings.import.success'),
+        });
+    } catch (err) {
+        toastStore.add({
+            type: 'error',
+            message: err instanceof Error ? err.message : t('notifications.errors.unknownError'),
+        });
+    } finally {
+        if (refInput.value) {
+            refInput.value.value = '';
         }
     }
 }
