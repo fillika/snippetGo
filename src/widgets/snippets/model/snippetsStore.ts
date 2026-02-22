@@ -5,6 +5,7 @@ import { defineStore } from "pinia";
 import { deleteSnippet } from "../messages/deleteSnippet";
 import { updateSnippetInStorage } from "../messages/updateSnippet";
 import i18n from "@/entries/popup/i18n";
+import { computed } from "vue";
 
 type ActiveSnippet = (Snippet & { id: string }) | null;
 
@@ -16,7 +17,23 @@ export const useSnippetsStore = defineStore("snippets", {
         isCreatingNew: false,
         isEditingExisting: false,
         activeSnippet: null as ActiveSnippet,
+        searchQuery: "",
     }),
+    getters: {
+        filteredOrder: (state) => {
+            if (!state.searchQuery.trim()) {
+                return state.storage.order;
+            }
+            const query = state.searchQuery.toLowerCase();
+            return state.storage.order.filter((id: string) => {
+                const snippet = state.storage.data[id];
+                return (
+                    snippet.name.toLowerCase().includes(query) ||
+                    snippet.key.toLowerCase().includes(query)
+                );
+            });
+        },
+    },
     actions: {
         startNewSnippet() {
             this.isCreatingNew = true;
@@ -163,6 +180,9 @@ export const useSnippetsStore = defineStore("snippets", {
                 }
             }
             return true;
+        },
+        setSearchQuery(query: string) {
+            this.searchQuery = query;
         },
     }
 });
