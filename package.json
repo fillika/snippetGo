@@ -6,7 +6,10 @@
     "scripts": {
         "build:popup": "vite build",
         "build:content": "vite build --config vite.content.config.ts",
-        "build": "npm run build:popup && npm run build:content"
+        "build": "npm run build:popup && npm run build:content",
+        "build:prod:popup": "vite build --mode production",
+        "build:prod:content": "vite build --config vite.content.config.ts --mode production",
+        "build:prod": "npm run build:prod:popup && npm run build:prod:content"
     },
     "keywords": [],
     "author": "",

@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "path";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
     resolve: {
         alias: {
             "@": resolve(__dirname, "src"),
@@ -10,8 +10,8 @@ export default defineConfig({
         },
     },
     build: {
-        minify: false,
-        sourcemap: true,
+        minify: mode === 'production',
+        sourcemap: mode !== 'production',
         outDir: "/mnt/c/Users/Aleksandr/Projects/snippet-ext/content",
         emptyOutDir: true,
         rollupOptions: {
@@ -22,4 +22,4 @@ export default defineConfig({
             },
         },
     },
-});
+}));

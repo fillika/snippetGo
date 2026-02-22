@@ -5,7 +5,7 @@ import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
     resolve: {
         alias: {
             "@": resolve(__dirname, "src"),
@@ -14,8 +14,8 @@ export default defineConfig({
         },
     },
     build: {
-        minify: false,
-        sourcemap: true,
+        minify: mode === 'production',
+        sourcemap: mode !== 'production',
         outDir: "/mnt/c/Users/Aleksandr/Projects/snippet-ext",
         emptyOutDir: true,
         rollupOptions: {
@@ -40,9 +40,7 @@ export default defineConfig({
             ]
         }),
         vue(),
-        VueI18nPlugin({
-            jitCompilation: true,
-        }),
+        VueI18nPlugin(),
         tailwindcss(),
     ]
-});
+}));
