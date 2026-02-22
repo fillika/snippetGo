@@ -88,7 +88,10 @@
             "saveFailed": "Ошибка при сохранении сниппета",
             "updateFailed": "Ошибка при обновлении сниппета",
             "deleteFailed": "Ошибка при удалении сниппета",
-            "changeLanguageFailed": "Ошибка при смене языка"
+            "changeLanguageFailed": "Ошибка при смене языка",
+            "getStorageFailed": "Не удалось получить хранилище",
+            "invalidSnippetData": "Неверные данные сниппета",
+            "updateStorageFailed": "Не удалось обновить хранилище"
         },
         "success": {
             "saved": "Успешно сохранено",

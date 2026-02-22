@@ -6,6 +6,9 @@ import {
 import { MessageType } from "@/shared/types/messages";
 import { broadcastStorageUpdated, injectContentScriptToFrame } from "./utils";
 import { Langs, Snippet, SnippetsStorage } from "@/shared/types";
+import { createTranslator } from "@/shared/lib/i18n";
+
+let t: ReturnType<typeof createTranslator>;
 
 chrome.runtime.onInstalled.addListener(() => {
     init();
@@ -32,7 +35,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                     sendResponse({ success: true, payload: storage });
                 })
                 .catch((error) => {
-                    sendResponse({ success: false, error: error.message || "Failed to get storage" });
+                    sendResponse({ success: false, error: t('notifications.errors.getStorageFailed') });
                 });
             break;
         }
@@ -41,7 +44,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
             if (!snippet || !snippet.key) {
                 sendResponse({
                     success: false,
-                    error: "Invalid snippet data", // todo translate
+                    error: t('notifications.errors.invalidSnippetData'),
                 });
                 return;
             }
@@ -54,7 +57,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 .catch((error) => {
                     sendResponse({
                         success: false,
-                        error: error.message || "Failed to save snippet", // todo: translate
+                        error: error.message || t('notifications.errors.saveFailed'),
                     });
                 });
             break;
@@ -69,7 +72,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 .catch(error => {
                     sendResponse({
                         success: false,
-                        error: error.message || "Failed to delete snippet",
+                        error: error.message || t('notifications.errors.deleteFailed'),
                     })
                 });
             break;
@@ -84,7 +87,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 .catch(error => {
                     sendResponse({
                         success: false,
-                        error: error.message || "Failed to update snippet",
+                        error: error.message || t('notifications.errors.updateFailed'),
                     })
                 });
             break;
@@ -99,7 +102,7 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
                 .catch(error => {
                     sendResponse({
                         success: false,
-                        error: error.message || "Failed to update storage",
+                        error: error.message || t('notifications.errors.updateStorageFailed'),
                     })
                 });
             break;
@@ -108,13 +111,14 @@ chrome.runtime.onMessage.addListener((message: { type: MessageType, payload: any
             const newLang = message.payload as Langs;
             setLanguage(newLang)
                 .then(async (storage) => {
+                    t = createTranslator(storage.lang);
                     sendResponse({ success: true });
                     await broadcastStorageUpdated(storage);
                 })
                 .catch(error => {
                     sendResponse({
                         success: false,
-                        error: error.message || "Failed to change language",
+                        error: error.message || t('notifications.errors.changeLanguageFailed'),
                     })
                 });
             break;
@@ -144,5 +148,6 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 async function init() {
-    await initializeStorage();
-};
+    const storage = await initializeStorage();
+    t = createTranslator(storage.lang);
+}
