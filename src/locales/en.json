@@ -96,7 +96,8 @@
             "fileReadError": "File read error",
             "invalidData": "Invalid data format",
             "storageSizeExceeded": "Storage size exceeded (max 100 KB)",
-            "unknownError": "Unknown error"
+            "unknownError": "Unknown error",
+            "storageSizeExceededOnSave": "Cannot save: storage size would exceed 100 KB limit"
         },
         "success": {
             "saved": "Successfully saved",

@@ -5,6 +5,7 @@ import { defineStore } from "pinia";
 import { deleteSnippet } from "../messages/deleteSnippet";
 import { updateSnippetInStorage } from "../messages/updateSnippet";
 import i18n from "@/entries/popup/i18n";
+import { validateStorageSize } from "@/shared/lib/storage/storage.utils";
 
 type ActiveSnippet = (Snippet & { id: string }) | null;
 
@@ -70,6 +71,26 @@ export const useSnippetsStore = defineStore("snippets", {
                 };
             }
 
+            const tempStorage = {
+                ...this.storage,
+                data: {
+                    ...this.storage.data,
+                    [this.activeSnippet.id]: {
+                        key: this.activeSnippet.key,
+                        name: this.activeSnippet.name,
+                        content: this.activeSnippet.content,
+                    },
+                },
+            };
+
+            const sizeValidation = validateStorageSize(tempStorage);
+            if (!sizeValidation.valid) {
+                return {
+                    success: false,
+                    message: t('notifications.errors.storageSizeExceededOnSave'),
+                };
+            }
+
             try {
                 await saveSnippetToStorage({
                     key: this.activeSnippet.key,
@@ -106,6 +127,26 @@ export const useSnippetsStore = defineStore("snippets", {
                 return {
                     success: false,
                     message: t('notifications.errors.noActiveSnippet'),
+                };
+            }
+
+            const tempStorage = {
+                ...this.storage,
+                data: {
+                    ...this.storage.data,
+                    [this.activeSnippet.id]: {
+                        key: this.activeSnippet.key,
+                        name: this.activeSnippet.name,
+                        content: this.activeSnippet.content,
+                    },
+                },
+            };
+
+            const sizeValidation = validateStorageSize(tempStorage);
+            if (!sizeValidation.valid) {
+                return {
+                    success: false,
+                    message: t('notifications.errors.storageSizeExceededOnSave'),
                 };
             }
 

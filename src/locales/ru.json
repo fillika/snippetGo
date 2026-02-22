@@ -96,7 +96,8 @@
             "fileReadError": "Ошибка чтения файла",
             "invalidData": "Неверный формат данных",
             "storageSizeExceeded": "Превышен размер хранилища (макс. 100 КБ)",
-            "unknownError": "Неизвестная ошибка"
+            "unknownError": "Неизвестная ошибка",
+            "storageSizeExceededOnSave": "Не удалось сохранить: размер хранилища превысит лимит 100 КБ"
         },
         "success": {
             "saved": "Успешно сохранено",
