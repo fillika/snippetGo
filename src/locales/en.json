@@ -120,5 +120,10 @@
             "title": "Confirm action",
             "message": "You have unsaved changes. Are you sure you want to continue without saving?"
         }
+    },
+    "validation": {
+        "key": {
+            "invalidCharactersReplaced": "Invalid characters replaced with _"
+        }
     }
 }

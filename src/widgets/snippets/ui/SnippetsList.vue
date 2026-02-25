@@ -1,38 +1,12 @@
 <script setup lang="ts">
-import { useModalStore } from '@/shared/ui/modal/modal.store';
 import { useSnippetsStore } from '../model/snippetsStore';
 import SnippetsListItem from './SnippetsListItem.vue';
 import SearchInput from '@/shared/ui/SearchInput.vue';
-import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
 const store = useSnippetsStore();
-const modalStore = useModalStore();
 
 function handleSnippetClick(id: string) {
-    if (store.activeSnippet && store.isCreatingNew || store.isEditingExisting) {
-        modalStore.open({
-            title: t('confirmations.unsavedChanges.title'),
-            message: t('confirmations.unsavedChanges.message'),
-            actions: [
-                {
-                    label: t('confirmations.actions.cancel'),
-                    handler: () => modalStore.close(),
-                    variant: "secondary",
-                },
-                {
-                    label: t('confirmations.actions.confirm'),
-                    handler: () => {
-                        modalStore.close();
-                        store.clearActiveSnippet();
-                        store.selectSnippet(id);
-                    },
-                    variant: "danger",
-                },
-            ],
-        });
-        return;
-    }
+    store.clearActiveSnippet();
     store.selectSnippet(id);
 }
 

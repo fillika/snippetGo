@@ -33,6 +33,7 @@ export const useSnippetsStore = defineStore("snippets", {
                 );
             });
         },
+        hasUnsavedChanges: (state) => state.activeSnippet && (state.isCreatingNew || state.isEditingExisting),
     },
     actions: {
         startNewSnippet() {
@@ -189,7 +190,7 @@ export const useSnippetsStore = defineStore("snippets", {
                 return false;
             }
             let { key, id } = this.activeSnippet;
-            if (key === "" || key.includes("/")) {
+            if (key === "" || /[\/\\\s]/.test(key)) {
                 return false;
             }
             if (this.isCreatingNew) {

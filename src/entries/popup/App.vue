@@ -9,14 +9,21 @@ import ModalRoot from "@/shared/ui/modal/ModalRoot.vue";
 import ToastsRoot from "@/shared/ui/toasts/ToastsRoot.vue";
 import { useToastsStore } from "@/shared/ui/toasts/toasts.store";
 import { useI18n } from 'vue-i18n'
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
+const { confirmAndExecute } = useUnsavedChanges();
 const { locale } = useI18n()
 
 const store = useSnippetsStore();
 const activeSection = ref<ActiveSection>("snippets");
 
 function updateActiveSection(section: ActiveSection) {
-    activeSection.value = section;
+    if (activeSection.value === section) return;
+
+    confirmAndExecute(() => {
+        store.clearActiveSnippet();
+        activeSection.value = section;
+    });
 };
 
 const toastStore = useToastsStore();

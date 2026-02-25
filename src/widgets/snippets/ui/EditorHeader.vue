@@ -4,11 +4,14 @@ import { useSnippetsStore } from '../model/snippetsStore';
 import { useModalStore } from '@/shared/ui/modal/modal.store';
 import { useToastsStore } from '@/shared/ui/toasts/toasts.store';
 import { useI18n } from 'vue-i18n'
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
+
 const { t } = useI18n()
 
 const store = useSnippetsStore();
 const modalStore = useModalStore();
 const toastStore = useToastsStore();
+const { confirmAndExecute } = useUnsavedChanges();
 const isSnippetValid = computed(() => store.isSnippetValid());
 
 function onInputName(event: Event) {
@@ -18,7 +21,30 @@ function onInputName(event: Event) {
 
 function onInputKey(event: Event) {
     const target = event.target as HTMLInputElement;
-    store.editActiveSnippet({ key: target.value.trim() });
+    if (/[\/\\\s]/.test(target.value)) {
+        const sanitized = target.value.replace(/[\/\\\s]+/g, '_');
+        target.value = sanitized;
+        toastStore.add({
+            message: t('validation.key.invalidCharactersReplaced'),
+            type: "warning",
+        });
+        store.editActiveSnippet({ key: sanitized });
+    }
+}
+
+function onPasteKey(event: ClipboardEvent) {
+    const text = event.clipboardData?.getData('text') || '';
+    if (/[\/\\\s]/.test(text)) {
+        event.preventDefault();
+        const sanitized = text.replace(/[\/\\\s]+/g, '_');
+        const target = event.target as HTMLInputElement;
+        target.value = sanitized;
+        store.editActiveSnippet({ key: sanitized });
+        toastStore.add({
+            message: t('validation.key.invalidCharactersReplaced'),
+            type: "warning",
+        });
+    }
 }
 
 function deleteSnippet() {
@@ -55,7 +81,9 @@ function deleteSnippet() {
 }
 
 function goBack() {
-    store.clearActiveSnippet();
+    confirmAndExecute(() => {
+        store.clearActiveSnippet();
+    });
 }
 </script>
 
@@ -88,7 +116,8 @@ function goBack() {
         </div>
         <div class="flex items-center gap-1">
             <span class="bg-gray-200 text-gray-800 w-7 h-7 rounded flex items-center justify-center">/</span>
-            <input @input="onInputKey" :value="store.activeSnippet?.key" :class="{ 'border-red-500': !isSnippetValid }"
+            <input @input="onInputKey" @paste="onPasteKey" :value="store.activeSnippet?.key"
+                :class="{ 'border-red-500': !isSnippetValid }"
                 class="flex-1 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 h-7"
                 id="snippetKey" type="text" :placeholder="t('snippets.input.key.placeholder')" />
         </div>
