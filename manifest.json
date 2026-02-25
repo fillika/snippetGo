@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "Snippet Extension",
+    "name": "SnippetGO",
     "version": "0.4.0",
-    "description": "Custom snippet inserter",
+    "description": "A Chrome extension for managing and using code snippets efficiently.",
     "action": {
         "default_popup": "src/entries/popup/index.html"
     },
