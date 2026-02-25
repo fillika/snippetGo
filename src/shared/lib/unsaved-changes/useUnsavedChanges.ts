@@ -7,12 +7,8 @@ export function useUnsavedChanges() {
     const modalStore = useModalStore();
     const { t } = useI18n();
 
-    const hasUnsavedChanges = () =>
-        snippetsStore.activeSnippet &&
-        (snippetsStore.isCreatingNew || snippetsStore.isEditingExisting);
-
     const confirmAndExecute = (action: () => void) => {
-        if (hasUnsavedChanges()) {
+        if (snippetsStore.hasUnsavedChanges) {
             modalStore.open({
                 title: t('confirmations.unsavedChanges.title'),
                 message: t('confirmations.unsavedChanges.message'),
@@ -37,5 +33,5 @@ export function useUnsavedChanges() {
         }
     };
 
-    return { hasUnsavedChanges, confirmAndExecute };
+    return { confirmAndExecute };
 }

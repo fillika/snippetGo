@@ -29,7 +29,9 @@ function onInputKey(event: Event) {
             type: "warning",
         });
         store.editActiveSnippet({ key: sanitized });
+        return;
     }
+    store.editActiveSnippet({ key: target.value });
 }
 
 function onPasteKey(event: ClipboardEvent) {
@@ -44,7 +46,9 @@ function onPasteKey(event: ClipboardEvent) {
             message: t('validation.key.invalidCharactersReplaced'),
             type: "warning",
         });
+        return;
     }
+    store.editActiveSnippet({ key: text });
 }
 
 function deleteSnippet() {
